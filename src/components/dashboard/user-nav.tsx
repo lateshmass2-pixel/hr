@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
 import {
     DropdownMenu,
@@ -12,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import { LogOut, User } from "lucide-react"
+import { LogOut, Palette, Settings } from "lucide-react"
 import { useState, useEffect } from "react"
 
 export function UserNav() {
@@ -34,8 +35,8 @@ export function UserNav() {
 
     async function handleSignOut() {
         await supabase.auth.signOut()
-        router.refresh() // Clear Next.js cache
-        router.replace('/login') // Redirect to login
+        router.refresh()
+        router.replace('/login')
     }
 
     const initials = userName
@@ -45,29 +46,42 @@ export function UserNav() {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 w-10 rounded-full hover:bg-gray-100">
-                    <Avatar className="h-10 w-10">
+                <Button variant="ghost" className="relative h-8 w-8 rounded-full p-0 hover:bg-[var(--bg-surface-hover)]">
+                    <Avatar className="h-8 w-8 border border-[var(--hairline)]">
                         <AvatarImage src="" alt={userName || userEmail || "User"} />
-                        <AvatarFallback className="bg-gradient-to-br from-emerald-800 to-teal-800 text-white font-semibold">
+                        <AvatarFallback className="bg-[#0075de] text-white text-xs font-semibold">
                             {initials}
                         </AvatarFallback>
                     </Avatar>
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56 bg-white border border-gray-200 shadow-lg" align="end" forceMount>
+            <DropdownMenuContent className="w-56" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal">
                     <div className="flex flex-col space-y-1">
-                        <p className="text-sm font-semibold leading-none text-gray-900">
+                        <p className="text-sm font-semibold leading-none text-[var(--ink)]">
                             {userName || 'Account'}
                         </p>
-                        <p className="text-xs leading-none text-gray-500">
+                        <p className="text-xs leading-none text-[var(--ink-muted)] truncate">
                             {userEmail || 'user@example.com'}
                         </p>
                     </div>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-gray-100" />
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild className="cursor-pointer">
+                    <Link href="/dashboard/settings?tab=appearance" className="flex items-center">
+                        <Palette className="mr-2 h-4 w-4 text-[var(--ink-muted)]" />
+                        <span>Appearance & Theme</span>
+                    </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className="cursor-pointer">
+                    <Link href="/dashboard/settings" className="flex items-center">
+                        <Settings className="mr-2 h-4 w-4 text-[var(--ink-muted)]" />
+                        <span>Settings</span>
+                    </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem
-                    className="text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer focus:bg-red-50 focus:text-red-700"
+                    className="text-red-600 dark:text-red-400 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer focus:bg-red-50 dark:focus:bg-red-950/40"
                     onClick={handleSignOut}
                 >
                     <LogOut className="mr-2 h-4 w-4" />

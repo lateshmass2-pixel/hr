@@ -1,10 +1,9 @@
 import { getAllEmployees, getAllReviews } from '@/app/actions/performance'
 import { PerformanceReviewPanel } from './review-panel'
-import { Users, FileText } from 'lucide-react'
+import { Users } from 'lucide-react'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { PageHero } from '@/components/layout/PageHero'
 import { Card } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
 import { requireSession } from '@/lib/auth/session'
 import { hasPermission } from '@/lib/rbac/types'
 
@@ -18,7 +17,6 @@ export default async function PerformancePage() {
     if (canManagePerformance) {
         employees = await getAllEmployees()
     } else {
-        // Employee logic: Only load their own profile to view their personal performance review
         employees = [{
             id: session.userId,
             full_name: session.name || 'My Detailed Report',
@@ -29,51 +27,51 @@ export default async function PerformancePage() {
     }
 
     const reviews = employees.length > 0 ? await getAllReviews(employees.map(e => e.id)) : []
-
-    // Create a map for faster lookup
     const reviewsMap = new Map(reviews.map(r => [r.employee_id, r]))
 
     return (
         <PageContainer>
             <PageHero
+                eyebrow="People"
                 title="Performance Reviews"
-                subtitle="Generate and view AI-powered performance reviews for employees"
+                subtitle="Generate and review AI-powered performance evaluations from verified work logs."
             />
 
             {employees.length === 0 ? (
-                <Card className="p-12 text-center flex flex-col items-center justify-center min-h-[400px]">
-                    <div className="w-16 h-16 bg-[#f8faf6] rounded-2xl flex items-center justify-center mb-4 border border-green-100">
-                        <Users className="h-8 w-8 text-green-300 mx-auto" />
+                <Card className="p-12 text-center flex flex-col items-center justify-center min-h-[360px]">
+                    <div className="w-12 h-12 bg-[var(--bg-canvas-soft)] rounded-[12px] flex items-center justify-center mb-3 border border-[var(--hairline)] text-[var(--ink-faint)]">
+                        <Users className="h-6 w-6" />
                     </div>
-                    <p className="text-slate-500">No employees found.</p>
+                    <p className="text-[var(--ink-muted)] text-sm">No employees found.</p>
                 </Card>
             ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Left Side: Employee List */}
                     <div className="lg:col-span-1">
-                        <Card noPadding className="sticky top-6 overflow-hidden">
-                            <div className="p-5 border-b border-green-100 bg-[#f8faf6]">
-                                <h3 className="font-semibold text-[#14532d] flex items-center gap-2">
-                                    <Users className="h-5 w-5 text-green-600" />
-                                    Employees <span className="text-slate-400 font-normal">({employees.length})</span>
+                        <Card noPadding className="sticky top-16 overflow-hidden">
+                            <div className="px-5 py-3.5 border-b border-[var(--hairline)] bg-[var(--bg-canvas-soft)]">
+                                <h3 className="font-semibold text-sm text-[var(--ink)] flex items-center gap-2">
+                                    <Users className="h-4 w-4 text-[#0075de]" />
+                                    Employees <span className="text-[var(--ink-faint)] font-normal">({employees.length})</span>
                                 </h3>
                             </div>
-                            <div className="divide-y divide-green-50 max-h-[calc(100vh-200px)] overflow-y-auto">
+                            <div className="divide-y divide-[var(--hairline)] max-h-[calc(100vh-220px)] overflow-y-auto">
                                 {employees.map((employee) => (
                                     <a
                                         key={employee.id}
                                         href={`#employee-${employee.id}`}
-                                        className="block p-4 hover:bg-green-50/50 transition-colors group"
+                                        className="block px-4 py-3 hover:bg-[var(--bg-surface-hover)] transition-colors group"
                                     >
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#14532d] to-[#166534] flex items-center justify-center text-white text-sm font-bold shrink-0 shadow-sm transition-all group-hover:scale-105">
+                                            <div className="w-9 h-9 rounded-full bg-[#0075de]/10 text-[#0075de] border border-[var(--hairline)] flex items-center justify-center text-xs font-bold shrink-0">
                                                 {(employee.full_name || 'U').split(' ').map((n: string) => n[0]).join('').slice(0, 2)}
                                             </div>
                                             <div className="min-w-0">
-                                                <div className="font-semibold text-[#14532d] group-hover:text-green-700 transition-colors truncate">
+                                                <div className="font-medium text-sm text-[var(--ink)] group-hover:text-[#0075de] transition-colors truncate">
                                                     {employee.full_name}
                                                 </div>
-                                                <div className="text-xs text-slate-500 truncate font-medium">{canManagePerformance ? (employee.position || 'Employee') : 'My Performance Overview'}</div>
+                                                <div className="text-xs text-[var(--ink-muted)] truncate">
+                                                    {canManagePerformance ? (employee.position || 'Employee') : 'My Performance Overview'}
+                                                </div>
                                             </div>
                                         </div>
                                     </a>
@@ -82,10 +80,9 @@ export default async function PerformancePage() {
                         </Card>
                     </div>
 
-                    {/* Right Side: Performance Reports */}
-                    <div className="lg:col-span-2 space-y-6">
+                    <div className="lg:col-span-2 space-y-5">
                         {employees.map((employee) => (
-                            <div key={employee.id} id={`employee-${employee.id}`} className="scroll-mt-6">
+                            <div key={employee.id} id={`employee-${employee.id}`} className="scroll-mt-16">
                                 <PerformanceReviewPanel
                                     employee={employee}
                                     review={reviewsMap.get(employee.id)}

@@ -3,16 +3,10 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { PageContainer } from '@/components/layout/PageContainer'
+import { PageHero } from '@/components/layout/PageHero'
 import { WorkIntelligenceNav } from '../nav'
 import { Sparkles, Bot } from 'lucide-react'
-
-// =============================================================================
-// AI & Automation — /dashboard/work-intelligence/ai-automation
-// =============================================================================
-// Explicitly-detected AI-agent and bot/automation activity (spec §18 §8-9).
-// Only provenance-backed detections are shown; nothing is inferred from
-// code style.
-// =============================================================================
 
 export default async function AiAutomationPage() {
     const session = await getSession()
@@ -43,60 +37,43 @@ export default async function AiAutomationPage() {
     ])
 
     return (
-        <div className="p-6 max-w-5xl mx-auto space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-2xl font-bold text-[#0a3b2a] flex items-center gap-2">
-                    <Sparkles className="h-6 w-6" /> AI & Automation
-                </h1>
-                <WorkIntelligenceNav />
-            </div>
-
-            <p className="text-sm text-[#14532d]/70 -mt-2">
-                HEMS records AI/automation involvement only when GitHub metadata explicitly
-                shows it — co-author trailers (e.g. Claude Code, Copilot), GitHub App
-                identities, or bot accounts. AI-assisted development is legitimate and is
-                never treated as fraud. Nothing here is inferred from how the code looks.
-            </p>
+        <PageContainer>
+            <PageHero
+                eyebrow="Work Intelligence"
+                title="AI & Automation"
+                subtitle="Explicit provenance from co-author trailers, GitHub Apps, and bot accounts."
+                action={<WorkIntelligenceNav />}
+            />
 
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] flex items-center gap-2 mb-3">
-                    <Sparkles className="h-5 w-5 text-blue-600" /> AI Agent Activity
+                <h2 className="text-base font-semibold text-[var(--ink)] flex items-center gap-2 mb-3">
+                    <Sparkles className="h-4 w-4 text-[#0075de]" /> AI Agent Activity
                 </h2>
                 {!agentEvents || agentEvents.length === 0 ? (
-                    <p className="text-sm text-slate-500 py-4">
-                        No AI-agent provenance detected in recent activity. This does not mean
-                        AI was or was not used — only that no explicit provenance (co-author
-                        trailer / app identity) was present.
+                    <p className="text-sm text-[var(--ink-muted)] py-4">
+                        No AI-agent provenance detected in recent activity.
                     </p>
                 ) : (
-                    <ul className="divide-y divide-slate-50">
-                        {(agentEvents as Array<{
-                            id: string
-                            agent_type: string
-                            agent_name: string | null
-                            detection_basis: string
-                            confidence: string
-                            created_at: string
-                            git_commits: { sha: string; message: string } | { sha: string; message: string }[] | null
-                        }>).map((e) => {
+                    <ul className="divide-y divide-[var(--hairline)]">
+                        {(agentEvents as any[]).map((e) => {
                             const commit = Array.isArray(e.git_commits)
                                 ? e.git_commits[0]
                                 : e.git_commits
                             return (
-                                <li key={e.id} className="py-2 flex items-center gap-3 flex-wrap text-sm">
-                                    <Badge variant="outline" className="bg-blue-50 text-blue-800">
+                                <li key={e.id} className="py-2.5 flex items-center gap-3 flex-wrap text-sm">
+                                    <Badge variant="outline">
                                         {e.agent_name ?? e.agent_type}
                                     </Badge>
                                     <Badge variant="secondary">{e.agent_type}</Badge>
-                                    <span className="text-xs text-slate-500">
+                                    <span className="text-xs text-[var(--ink-muted)]">
                                         basis: {e.detection_basis.replaceAll('_', ' ')} · confidence: {e.confidence}
                                     </span>
                                     {commit && (
-                                        <span className="text-xs text-slate-400 font-mono">
+                                        <span className="text-xs text-[var(--ink-faint)] font-mono">
                                             {commit.sha.slice(0, 7)} — {commit.message.split('\n')[0].slice(0, 70)}
                                         </span>
                                     )}
-                                    <span className="text-xs text-slate-400 ml-auto">
+                                    <span className="text-xs text-[var(--ink-faint)] ml-auto">
                                         {new Date(e.created_at).toLocaleString()}
                                     </span>
                                 </li>
@@ -107,26 +84,19 @@ export default async function AiAutomationPage() {
             </Card>
 
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] flex items-center gap-2 mb-3">
-                    <Bot className="h-5 w-5 text-slate-600" /> Bots & Automation
+                <h2 className="text-base font-semibold text-[var(--ink)] flex items-center gap-2 mb-3">
+                    <Bot className="h-4 w-4 text-[var(--ink-muted)]" /> Bots & Automation
                 </h2>
                 {!automationEvents || automationEvents.length === 0 ? (
-                    <p className="text-sm text-slate-500 py-4">No bot activity recorded yet.</p>
+                    <p className="text-sm text-[var(--ink-muted)] py-4">No bot activity recorded yet.</p>
                 ) : (
-                    <ul className="divide-y divide-slate-50">
-                        {(automationEvents as Array<{
-                            id: string
-                            bot_type: string
-                            bot_name: string
-                            automation_source: string | null
-                            source_kind: string
-                            created_at: string
-                        }>).map((e) => (
-                            <li key={e.id} className="py-2 flex items-center gap-3 flex-wrap text-sm">
+                    <ul className="divide-y divide-[var(--hairline)]">
+                        {(automationEvents as any[]).map((e) => (
+                            <li key={e.id} className="py-2.5 flex items-center gap-3 flex-wrap text-sm">
                                 <Badge variant="secondary">{e.bot_type}</Badge>
-                                <span className="font-medium text-[#0a3b2a]">{e.bot_name}</span>
-                                <span className="text-xs text-slate-500">on {e.source_kind}</span>
-                                <span className="text-xs text-slate-400 ml-auto">
+                                <span className="font-medium text-[var(--ink)]">{e.bot_name}</span>
+                                <span className="text-xs text-[var(--ink-muted)]">on {e.source_kind}</span>
+                                <span className="text-xs text-[var(--ink-faint)] ml-auto">
                                     {new Date(e.created_at).toLocaleString()}
                                 </span>
                             </li>
@@ -134,6 +104,6 @@ export default async function AiAutomationPage() {
                     </ul>
                 )}
             </Card>
-        </div>
+        </PageContainer>
     )
 }

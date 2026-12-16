@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { TrendingUp, TrendingDown, LucideIcon } from 'lucide-react'
+import { TrendingUp, TrendingDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ReactNode } from 'react'
 
@@ -18,50 +18,34 @@ interface GradientStatCardProps {
     subtitle?: string
 }
 
-const variantStyles: Record<GradientVariant, { gradient: string; iconBg: string; iconColor: string }> = {
+const stickerStyles: Record<GradientVariant, { iconBg: string; iconColor: string; dot: string }> = {
     pink: {
-        gradient: 'gradient-pink',
-        iconBg: 'bg-pink-100/80',
-        iconColor: 'text-pink-600',
+        iconBg: 'bg-[#ff64c8]/15',
+        iconColor: 'text-[#ff64c8]',
+        dot: 'bg-[#ff64c8]',
     },
     peach: {
-        gradient: 'gradient-peach',
-        iconBg: 'bg-emerald-100/80',
-        iconColor: 'text-emerald-900',
+        iconBg: 'bg-[#dd5b00]/15',
+        iconColor: 'text-[#dd5b00]',
+        dot: 'bg-[#dd5b00]',
     },
     blue: {
-        gradient: 'gradient-peach',
-        iconBg: 'bg-emerald-100/80',
-        iconColor: 'text-emerald-900',
+        iconBg: 'bg-[#62aef0]/15',
+        iconColor: 'text-[#0075de]',
+        dot: 'bg-[#62aef0]',
     },
     mint: {
-        gradient: 'gradient-mint',
-        iconBg: 'bg-emerald-100/80',
-        iconColor: 'text-emerald-600',
+        iconBg: 'bg-[#2a9d99]/15',
+        iconColor: 'text-[#2a9d99]',
+        dot: 'bg-[#2a9d99]',
     },
     indigo: {
-        gradient: 'gradient-indigo',
-        iconBg: 'bg-blue-100/80',
-        iconColor: 'text-blue-600',
+        iconBg: 'bg-[#d6b6f6]/25',
+        iconColor: 'text-[#391c57] dark:text-[#d6b6f6]',
+        dot: 'bg-[#d6b6f6]',
     },
 }
 
-/**
- * GradientStatCard - Pastel Gradient Design System
- * 
- * A stat card with soft pastel gradients matching the reference design.
- * 
- * @example
- * ```tsx
- * <GradientStatCard
- *   title="Total Employees"
- *   value={156}
- *   trend="+12%"
- *   variant="pink"
- *   icon={<Users size={20} />}
- * />
- * ```
- */
 export function GradientStatCard({
     title,
     value,
@@ -72,62 +56,56 @@ export function GradientStatCard({
     href,
     subtitle,
 }: GradientStatCardProps) {
-    const styles = variantStyles[variant]
-
+    const styles = stickerStyles[variant]
     const CardWrapper = href ? motion.a : motion.div
 
     return (
         <CardWrapper
             href={href}
-            whileHover={{ y: -4, scale: 1.01 }}
-            whileTap={{ scale: 0.99 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+            whileHover={{ y: -2 }}
+            transition={{ duration: 0.15 }}
             className={cn(
-                'gradient-card block',
-                styles.gradient,
+                'notion-card-elevated p-5 block',
                 href && 'cursor-pointer'
             )}
         >
-            {/* Header: Icon + Trend */}
             <div className="flex items-start justify-between mb-4">
                 {icon && (
-                    <div className={cn(
-                        'w-11 h-11 rounded-2xl flex items-center justify-center',
-                        styles.iconBg,
-                        styles.iconColor
-                    )}>
+                    <div
+                        className={cn(
+                            'notion-sticker w-10 h-10 rounded-[8px] flex items-center justify-center',
+                            styles.iconBg,
+                            styles.iconColor
+                        )}
+                    >
                         {icon}
                     </div>
                 )}
 
                 {trend && (
-                    <div className={cn(
-                        'trend-badge',
-                        trendDirection === 'up' ? 'trend-badge-up' : 'trend-badge-down'
-                    )}>
-                        {trendDirection === 'up' ? (
-                            <TrendingUp size={12} />
-                        ) : (
-                            <TrendingDown size={12} />
+                    <div
+                        className={cn(
+                            'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border border-[var(--hairline)] bg-[var(--bg-canvas-soft)]',
+                            trendDirection === 'up' ? 'text-[#1aae39]' : 'text-[#dd5b00]'
                         )}
+                    >
+                        {trendDirection === 'up' ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
                         {trend}
                     </div>
                 )}
             </div>
 
-            {/* Value */}
-            <div className="text-3xl font-bold text-gray-900 tracking-tight mb-1">
+            <div className="text-[28px] font-bold text-[var(--ink)] tracking-heading-2 tabular-nums mb-0.5">
                 {value}
             </div>
 
-            {/* Title */}
-            <div className="text-sm font-medium text-gray-600">
-                {title}
+            <div className="flex items-center gap-1.5 text-[14px] font-medium text-[var(--ink-muted)]">
+                <span className={cn('notion-sticker h-1.5 w-1.5 rounded-full', styles.dot)} />
+                <span>{title}</span>
             </div>
 
-            {/* Subtitle (optional) */}
             {subtitle && (
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-xs text-[var(--ink-faint)] mt-1">
                     {subtitle}
                 </div>
             )}
@@ -135,9 +113,6 @@ export function GradientStatCard({
     )
 }
 
-/**
- * SoftCard - White card with soft shadow
- */
 export function SoftCard({
     children,
     className,
@@ -156,11 +131,13 @@ export function SoftCard({
     }
 
     return (
-        <div className={cn(
-            hover ? 'soft-card-hover' : 'soft-card',
-            paddingClasses[padding],
-            className
-        )}>
+        <div
+            className={cn(
+                hover ? 'notion-card-elevated' : 'notion-card',
+                paddingClasses[padding],
+                className
+            )}
+        >
             {children}
         </div>
     )

@@ -23,67 +23,40 @@ export function EmptyState({
     actionLabel,
     onAction,
     className,
-    iconColor = 'text-[#0A3B2A]',
-    iconBgColor = 'bg-[#0A3B2A]/10'
+    iconColor = 'text-[#0075de]',
+    iconBgColor = 'bg-[#0075de]/10'
 }: EmptyStateProps) {
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
+            transition={{ duration: 0.25 }}
             className={cn(
-                "flex flex-col items-center justify-center py-16 px-8 text-center",
+                "flex flex-col items-center justify-center rounded-[16px] border border-dashed border-[var(--hairline)] bg-[var(--bg-canvas-soft)] py-14 px-8 text-center",
                 className
             )}
         >
-            {/* Large Icon with Background Circle */}
-            <motion.div
-                initial={{ scale: 0.8 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
+            <div
                 className={cn(
-                    "w-24 h-24 rounded-full flex items-center justify-center mb-6",
-                    "shadow-lg shadow-[#0A3B2A]/10",
+                    "w-14 h-14 rounded-[12px] flex items-center justify-center mb-4 border border-[var(--hairline)]",
                     iconBgColor
                 )}
             >
-                <Icon className={cn("w-10 h-10", iconColor)} strokeWidth={1.5} />
-            </motion.div>
+                <Icon className={cn("w-6 h-6", iconColor)} strokeWidth={1.75} />
+            </div>
 
-            {/* Title */}
-            <motion.h3
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.3 }}
-                className="text-xl font-bold text-[#0F172A] mb-2"
-            >
+            <h3 className="text-[17px] font-semibold tracking-title text-[var(--ink)] mb-1.5">
                 {title}
-            </motion.h3>
+            </h3>
 
-            {/* Description */}
-            <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.4 }}
-                className="text-[#475569] max-w-sm mb-6"
-            >
+            <p className="text-[14px] text-[var(--ink-muted)] max-w-sm mb-6 leading-relaxed">
                 {description}
-            </motion.p>
+            </p>
 
-            {/* CTA Button */}
             {actionLabel && onAction && (
-                <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 }}
-                >
-                    <Button
-                        onClick={onAction}
-                        className="bg-gradient-to-r from-[#0A3B2A] to-[#064e3b] text-white hover:from-[#064e3b] hover:to-[#022c22] shadow-lg shadow-[#0A3B2A]/20"
-                    >
-                        {actionLabel}
-                    </Button>
-                </motion.div>
+                <Button onClick={onAction} variant="pill">
+                    {actionLabel}
+                </Button>
             )}
         </motion.div>
     )

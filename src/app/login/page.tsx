@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Loader2, Mail, Lock, AlertCircle, CheckCircle } from "lucide-react"
+import { Loader2, AlertCircle } from "lucide-react"
 
 export default function LoginPage() {
     const router = useRouter()
@@ -33,10 +33,8 @@ export default function LoginPage() {
 
             if (signInError) throw signInError
 
-            // Redirect to dashboard
             router.refresh()
             router.push('/dashboard')
-
         } catch (err: any) {
             setError(err.message)
             setLoading(false)
@@ -44,40 +42,46 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="min-h-screen grid lg:grid-cols-2">
-            {/* Left Side: The Form */}
-            <div className="flex flex-col justify-center p-12 bg-white animate-in fade-in slide-in-from-bottom-4 duration-700">
-                <div className="w-full max-w-md mx-auto space-y-8">
-                    {/* Logo & Header */}
+        <div className="min-h-screen grid lg:grid-cols-2 bg-[var(--bg-canvas-soft)]">
+            {/* Left Side: Notion Auth Card */}
+            <div className="flex flex-col justify-center p-6 sm:p-12">
+                <div className="w-full max-w-md mx-auto rounded-[16px] border border-[var(--hairline)] bg-[var(--bg-surface)] p-8 shadow-notion-1 space-y-7">
                     <div>
-                        <div className="flex items-center gap-2 mb-8">
-                            <div className="h-8 w-8 bg-emerald-800 rounded-lg flex items-center justify-center">
-                                <span className="text-white font-bold">H</span>
-                            </div>
-                            <span className="text-xl font-bold text-gray-900">HEMS</span>
+                        <div className="flex items-center gap-2 mb-6">
+                            <span className="text-xl font-bold tracking-tight text-[var(--ink)]">HEMS</span>
+                            <span className="rounded-full border border-[var(--hairline)] bg-[var(--bg-canvas-soft)] px-2 py-0.5 text-[11px] font-semibold text-[#0075de]">
+                                Workspace
+                            </span>
                         </div>
-                        <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Welcome back</h1>
-                        <p className="text-gray-500 mt-2">Please enter your details.</p>
+                        <h1 className="text-[28px] font-bold tracking-heading-2 text-[var(--ink)]">
+                            Welcome back
+                        </h1>
+                        <p className="text-sm text-[var(--ink-muted)] mt-1">
+                            Sign in to your HEMS workspace.
+                        </p>
                     </div>
 
-                    {/* Form */}
-                    <form onSubmit={onLogin} className="space-y-6">
-                        <div className="space-y-2">
-                            <Label htmlFor="email" className="text-gray-700 font-medium">Email</Label>
+                    <form onSubmit={onLogin} className="space-y-5">
+                        <div className="space-y-1.5">
+                            <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-[0.125px] text-[var(--ink-muted)]">
+                                Email
+                            </Label>
                             <Input
                                 id="email"
                                 name="email"
                                 type="email"
                                 placeholder="name@company.com"
                                 required
-                                className="h-11 bg-white border-gray-300 focus:border-emerald-800 focus:ring-emerald-800/20"
+                                className="h-10"
                             />
                         </div>
 
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                                <Label htmlFor="password" className="text-gray-700 font-medium">Password</Label>
-                                <Link href="#" className="text-sm text-emerald-900 hover:text-emerald-950 font-medium">
+                                <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-[0.125px] text-[var(--ink-muted)]">
+                                    Password
+                                </Label>
+                                <Link href="#" className="text-xs text-[#0075de] hover:underline font-medium">
                                     Forgot password?
                                 </Link>
                             </div>
@@ -87,39 +91,38 @@ export default function LoginPage() {
                                 type="password"
                                 placeholder="••••••••"
                                 required
-                                className="h-11 bg-white border-gray-300 focus:border-emerald-800 focus:ring-emerald-800/20"
+                                className="h-10"
                             />
                         </div>
 
                         {error && (
-                            <div className="p-3 rounded-lg bg-red-50 border border-red-100 text-red-600 text-sm flex items-start gap-2">
+                            <div className="p-3 rounded-[8px] bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-sm flex items-start gap-2">
                                 <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
                                 <span>{error}</span>
                             </div>
                         )}
 
                         <Button
-                            className="w-full h-11 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold shadow-sm transition-all"
+                            className="w-full h-10"
+                            variant="pill"
                             disabled={loading}
                         >
-                            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Sign In"}
+                            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Sign in"}
                         </Button>
                     </form>
 
-                    {/* Divider */}
                     <div className="relative">
                         <div className="absolute inset-0 flex items-center">
-                            <span className="w-full border-t border-gray-200" />
+                            <span className="w-full border-t border-[var(--hairline)]" />
                         </div>
-                        <div className="relative flex justify-center text-xs uppercase">
-                            <span className="bg-white px-2 text-gray-500">Or continue with</span>
+                        <div className="relative flex justify-center text-[11px] uppercase tracking-wider">
+                            <span className="bg-[var(--bg-surface)] px-2 text-[var(--ink-faint)]">Or continue with</span>
                         </div>
                     </div>
 
-                    {/* Socials */}
-                    <div className="grid grid-cols-2 gap-4">
-                        <Button variant="outline" className="h-11 border-gray-200 bg-white text-gray-700 hover:bg-gray-50">
-                            <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
+                    <div className="grid grid-cols-2 gap-3">
+                        <Button type="button" variant="utility" className="h-10">
+                            <svg className="mr-1.5 h-4 w-4" viewBox="0 0 24 24">
                                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
                                 <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
                                 <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.24.81-.6z" fill="#FBBC05" />
@@ -127,36 +130,40 @@ export default function LoginPage() {
                             </svg>
                             Google
                         </Button>
-                        <Button variant="outline" className="h-11 border-gray-200 bg-white text-gray-700 hover:bg-gray-50">
-                            <svg className="mr-2 h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                        <Button type="button" variant="utility" className="h-10">
+                            <svg className="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
                             </svg>
                             GitHub
                         </Button>
                     </div>
 
-                    {/* Footer */}
-                    <div className="text-center text-sm text-gray-500">
-                        Don't have an account?{' '}
-                        <Link href="/signup" className="font-semibold text-emerald-900 hover:text-emerald-950">
+                    <div className="text-center text-sm text-[var(--ink-muted)]">
+                        Don&apos;t have an account?{' '}
+                        <Link href="/signup" className="font-semibold text-[#0075de] hover:underline">
                             Sign up
                         </Link>
                     </div>
                 </div>
             </div>
 
-            {/* Right Side: The Visual */}
-            <div className="hidden lg:flex flex-col justify-center items-center p-12 bg-gradient-to-br from-emerald-600 to-teal-800 relative overflow-hidden">
-                {/* Abstract Background Pattern */}
-                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20" />
-                <div className="absolute top-0 right-0 w-96 h-96 bg-white/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-                <div className="absolute bottom-0 left-0 w-64 h-64 bg-black/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
+            {/* Right Side: Notion Deep Indigo Night Hero Band */}
+            <div className="hidden lg:flex flex-col justify-center items-center p-12 bg-[#213183] relative overflow-hidden">
+                <div className="notion-sticker absolute top-16 left-20 h-3 w-3 rounded-full bg-[#62aef0]/75" />
+                <div className="notion-sticker absolute top-32 right-24 h-4 w-4 rounded-[4px] bg-[#ff64c8]/70 rotate-12" />
+                <div className="notion-sticker absolute bottom-24 left-28 h-3.5 w-3.5 rounded-full bg-[#2a9d99]/75" />
+                <div className="notion-sticker absolute bottom-16 right-20 h-2.5 w-2.5 rounded-full bg-[#d6b6f6]/75" />
 
-                {/* Glassmorphism Card */}
-                <div className="relative max-w-md text-white text-center">
-                    <h2 className="text-4xl font-bold mb-6">Manage your team with confidence.</h2>
-                    <p className="text-lg text-white/90 leading-relaxed">
-                        The all-in-one platform for hiring, onboarding, and payroll. Built for modern companies.
+                <div className="relative max-w-md text-white text-center space-y-5">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-white">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#62aef0]" />
+                        Calm People Operations
+                    </span>
+                    <h2 className="text-[40px] font-bold leading-[1.08] tracking-heading-1">
+                        Manage your team with clarity.
+                    </h2>
+                    <p className="text-base text-white/80 leading-relaxed">
+                        Hiring, onboarding, projects, and work intelligence — organized in one paper-calm workspace.
                     </p>
                 </div>
             </div>

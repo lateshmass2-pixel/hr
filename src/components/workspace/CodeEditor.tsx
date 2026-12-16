@@ -76,7 +76,7 @@ export function CodeEditor({
                 'editorLineNumber.foreground': '#484F58',
                 'editorLineNumber.activeForeground': '#E6EDF3',
                 'editor.inactiveSelectionBackground': '#1A2332',
-                'editorCursor.foreground': '#10B981',
+                'editorCursor.foreground': '#0075de',
                 'editorWhitespace.foreground': '#21262D',
                 'editorIndentGuide.background': '#21262D',
                 'editorIndentGuide.activeBackground': '#30363D',
@@ -136,7 +136,7 @@ export function CodeEditor({
                         className={cn(
                             'group flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-r border-white/5 min-w-0 shrink-0 transition-all duration-150',
                             activeFile?.id === tab.id
-                                ? 'bg-[#0D1117] text-gray-200 border-b-2 border-b-emerald-500'
+                                ? 'bg-[#0D1117] text-gray-200 border-b-2 border-b-[#0075de]'
                                 : 'text-gray-500 hover:text-gray-300 hover:bg-white/5'
                         )}
                     >
@@ -189,7 +189,7 @@ export function CodeEditor({
                         loading={
                             <div className="flex items-center justify-center h-full bg-[#0D1117]">
                                 <div className="flex flex-col items-center gap-3">
-                                    <div className="w-8 h-8 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
+                                    <div className="w-8 h-8 border-2 border-[#0075de]/30 border-t-[#0075de] rounded-full animate-spin" />
                                     <span className="text-xs text-gray-500">Loading editor...</span>
                                 </div>
                             </div>
@@ -208,7 +208,7 @@ export function CodeEditor({
 
             {/* Status Bar */}
             {activeFile && (
-                <div className="flex items-center justify-between px-3 py-1 bg-[#0A3B2A] text-[10px] text-emerald-200/60 border-t border-emerald-500/20">
+                <div className="flex items-center justify-between px-3 py-1 bg-[#202020] text-[10px] text-[#9b9a97] border-t border-[#2f2f2f]">
                     <div className="flex items-center gap-3">
                         <span>{activeFile.language}</span>
                         <span>UTF-8</span>

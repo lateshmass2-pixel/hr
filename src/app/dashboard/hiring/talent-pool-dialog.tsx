@@ -126,7 +126,7 @@ export function TalentPoolDialog() {
                         <Button
                             onClick={handleMatch}
                             disabled={!selectedJobId || loading}
-                            className="bg-[#14532d] hover:bg-[#166534]"
+                            variant="pill"
                         >
                             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                             <span className="ml-2">Find Matches</span>

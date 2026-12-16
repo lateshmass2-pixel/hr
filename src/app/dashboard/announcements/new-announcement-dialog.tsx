@@ -28,21 +28,21 @@ export function NewAnnouncementDialog() {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button className="bg-emerald-800 hover:bg-emerald-900 text-white">
-                    <Plus className="mr-2 h-4 w-4" />
+                <Button variant="pill">
+                    <Plus className="h-4 w-4" />
                     New Announcement
                 </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
-                        <Megaphone className="h-5 w-5 text-emerald-800" />
+                        <Megaphone className="h-5 w-5 text-[#0075de]" />
                         Create Announcement
                     </DialogTitle>
                 </DialogHeader>
-                <form action={handleSubmit} className="space-y-4 mt-4">
+                <form action={handleSubmit} className="space-y-4 mt-2">
                     <div>
-                        <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
+                        <label htmlFor="title" className="block text-xs font-semibold uppercase tracking-[0.125px] text-[var(--ink-muted)] mb-1.5">
                             Title
                         </label>
                         <input
@@ -51,11 +51,11 @@ export function NewAnnouncementDialog() {
                             type="text"
                             required
                             placeholder="e.g., New Policy Update"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-800 focus:border-emerald-800"
+                            className="notion-input"
                         />
                     </div>
                     <div>
-                        <label htmlFor="content" className="block text-sm font-medium text-gray-700 mb-1">
+                        <label htmlFor="content" className="block text-xs font-semibold uppercase tracking-[0.125px] text-[var(--ink-muted)] mb-1.5">
                             Content
                         </label>
                         <textarea
@@ -64,37 +64,29 @@ export function NewAnnouncementDialog() {
                             required
                             rows={4}
                             placeholder="Write your announcement here..."
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-800 focus:border-emerald-800 resize-none"
+                            className="notion-input resize-none"
                         />
                     </div>
                     <div>
-                        <label htmlFor="priority" className="block text-sm font-medium text-gray-700 mb-1">
+                        <label htmlFor="priority" className="block text-xs font-semibold uppercase tracking-[0.125px] text-[var(--ink-muted)] mb-1.5">
                             Priority
                         </label>
                         <select
                             id="priority"
                             name="priority"
                             defaultValue="NORMAL"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-800 focus:border-emerald-800 bg-white"
+                            className="notion-input"
                         >
                             <option value="LOW">Low</option>
                             <option value="NORMAL">Normal</option>
                             <option value="HIGH">High</option>
                         </select>
                     </div>
-                    <div className="flex justify-end gap-3 pt-4">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setOpen(false)}
-                        >
+                    <div className="flex justify-end gap-2 pt-3">
+                        <Button type="button" variant="utility" onClick={() => setOpen(false)}>
                             Cancel
                         </Button>
-                        <Button
-                            type="submit"
-                            disabled={isPending}
-                            className="bg-[#14532d] hover:bg-[#166534] text-white"
-                        >
+                        <Button type="submit" disabled={isPending} variant="pill">
                             {isPending ? 'Creating...' : 'Publish Announcement'}
                         </Button>
                     </div>

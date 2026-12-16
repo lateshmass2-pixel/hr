@@ -309,18 +309,18 @@ export function WorkspaceLayout({
     }
 
     return (
-        <div className="flex flex-col h-screen max-h-[calc(100vh-4rem)] bg-[#0D1117] text-gray-200 font-sans border rounded-lg overflow-hidden border-emerald-900/40 shadow-xl shadow-emerald-900/10">
+        <div className="flex flex-col h-screen max-h-[calc(100vh-4rem)] bg-[#191919] text-[#f0efed] font-sans border rounded-[12px] overflow-hidden border-[#2f2f2f] shadow-notion-2">
             {/* Top Toolbar */}
-            <div className="flex items-center justify-between px-4 h-14 bg-[#0A3B2A] border-b border-emerald-800/50">
-                <div className="flex items-center gap-4">
+            <div className="flex items-center justify-between px-4 h-12 bg-[#202020] border-b border-[#2f2f2f]">
+                <div className="flex items-center gap-3">
                     <Link href={`/dashboard/projects/${workspace.project_id}`}>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-emerald-100 hover:text-white hover:bg-emerald-800/50">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-[#9b9a97] hover:text-white hover:bg-white/[0.06]">
                             <ArrowLeft size={16} />
                         </Button>
                     </Link>
                     <div className="flex items-center gap-2">
-                        <Box size={18} className="text-emerald-400" />
-                        <h1 className="font-semibold text-lg text-emerald-50">Project Workspace</h1>
+                        <Box size={16} className="text-[#0075de]" />
+                        <h1 className="font-semibold text-sm text-white">Project Workspace</h1>
                         {readOnly && (
                             <span className="ml-2 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 uppercase tracking-widest">
                                 View Only

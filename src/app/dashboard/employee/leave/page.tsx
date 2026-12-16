@@ -14,12 +14,12 @@ export default async function EmployeeLeavePage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0A3B2A] to-[#064e3b] flex items-center justify-center shadow-lg">
-                        <Calendar className="w-7 h-7 text-white" />
+                    <div className="w-11 h-11 rounded-[10px] bg-[#0075de]/10 text-[#0075de] border border-[var(--hairline)] flex items-center justify-center">
+                        <Calendar className="w-5 h-5" />
                     </div>
                     <div>
-                        <h2 className="text-2xl font-bold text-[#0F172A]">Leave Management</h2>
-                        <p className="text-[#475569] text-sm mt-1">Request time off and view your leave history</p>
+                        <h2 className="text-2xl font-bold text-[var(--ink)]">Leave Management</h2>
+                        <p className="text-[var(--ink-muted)] text-sm mt-0.5">Request time off and view your leave history</p>
                     </div>
                 </div>
 
@@ -27,10 +27,10 @@ export default async function EmployeeLeavePage() {
             </div>
 
             {/* Leave Request Form */}
-            <div className="rounded-3xl bg-white border border-[#E2E8F0] shadow-md overflow-hidden">
-                <div className="p-6 border-b border-[#E2E8F0] bg-[#FAFCF8]">
-                    <h3 className="text-lg font-semibold text-[#0F172A]">Request Leave</h3>
-                    <p className="text-sm text-[#475569] mt-1">Submit a new leave request for approval</p>
+            <div className="notion-card overflow-hidden">
+                <div className="p-6 border-b border-[var(--hairline)] bg-[var(--bg-canvas-soft)]">
+                    <h3 className="text-base font-semibold text-[var(--ink)]">Request Leave</h3>
+                    <p className="text-xs text-[var(--ink-muted)] mt-0.5">Submit a new leave request for approval</p>
                 </div>
                 <div className="p-6">
                     <LeaveRequestForm />
@@ -39,49 +39,49 @@ export default async function EmployeeLeavePage() {
 
             {/* Leave History */}
             <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-[#0F172A] flex items-center gap-2">
-                    <div className="p-2 rounded-lg bg-[#0A3B2A]/10">
-                        <Calendar className="h-5 w-5 text-[#0A3B2A]" />
+                <h3 className="text-base font-semibold text-[var(--ink)] flex items-center gap-2">
+                    <div className="p-1.5 rounded-[6px] bg-[#0075de]/10 text-[#0075de]">
+                        <Calendar className="h-4 w-4" />
                     </div>
                     My Leave History
                 </h3>
 
                 {leaveRequests.length === 0 ? (
-                    <div className="rounded-3xl bg-white border border-[#E2E8F0] p-12 text-center shadow-md">
-                        <Calendar className="h-12 w-12 text-[#94A3B8] mx-auto mb-4" />
-                        <p className="text-[#475569]">No leave requests yet.</p>
+                    <div className="notion-card p-10 text-center">
+                        <Calendar className="h-10 w-10 text-[var(--ink-faint)] mx-auto mb-3" />
+                        <p className="text-sm text-[var(--ink-muted)]">No leave requests yet.</p>
                     </div>
                 ) : (
-                    <div className="rounded-3xl bg-white border border-[#E2E8F0] overflow-hidden shadow-md">
+                    <div className="notion-card overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table className="w-full">
-                                <thead className="bg-[#FAFCF8] border-b border-[#E2E8F0]">
+                            <table className="w-full text-sm">
+                                <thead className="bg-[var(--bg-canvas-soft)] border-b border-[var(--hairline)]">
                                     <tr>
-                                        <th className="px-6 py-3 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">
+                                        <th className="px-6 py-3 text-left text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px]">
                                             Dates
                                         </th>
-                                        <th className="px-6 py-3 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">
+                                        <th className="px-6 py-3 text-left text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px]">
                                             Reason
                                         </th>
-                                        <th className="px-6 py-3 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">
+                                        <th className="px-6 py-3 text-left text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px]">
                                             Status
                                         </th>
-                                        <th className="px-6 py-3 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">
+                                        <th className="px-6 py-3 text-left text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px]">
                                             Requested
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-[#E2E8F0]">
+                                <tbody className="divide-y divide-[var(--hairline)]">
                                     {leaveRequests.map((request) => (
-                                        <tr key={request.id} className="hover:bg-[#FAFCF8] transition-colors">
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <div className="flex items-center gap-2 text-sm text-[#0F172A]">
-                                                    <Calendar className="h-4 w-4 text-[#94A3B8]" />
+                                        <tr key={request.id} className="hover:bg-[var(--bg-surface-hover)] transition-colors">
+                                            <td className="px-6 py-3.5 whitespace-nowrap">
+                                                <div className="flex items-center gap-2 text-sm text-[var(--ink)]">
+                                                    <Calendar className="h-4 w-4 text-[var(--ink-faint)]" />
                                                     {format(new Date(request.start_date), 'MMM d')} - {format(new Date(request.end_date), 'MMM d, yyyy')}
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-4">
-                                                <p className="text-sm text-[#475569] line-clamp-2">{request.reason}</p>
+                                            <td className="px-6 py-3.5">
+                                                <p className="text-sm text-[var(--ink-secondary)] line-clamp-2">{request.reason}</p>
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <Badge className={

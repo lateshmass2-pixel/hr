@@ -2,20 +2,16 @@
 
 import { useState, useMemo } from "react"
 import {
-    Search, Filter, Download, Plus, MoreHorizontal,
-    Users, UserCheck, UserX, UserPlus,
-    ChevronLeft, ChevronRight, ArrowUpRight, ArrowDownRight,
-    FolderKanban, Crown, ShieldCheck, Mail, Briefcase, 
-    MessageSquare, ExternalLink,
-    LayoutGrid,
-    List
+    Search, Plus, MoreHorizontal,
+    Users, UserCheck, UserPlus,
+    FolderKanban, Crown, Mail, Briefcase,
+    MessageSquare, LayoutGrid, ArrowRight
 } from "lucide-react"
 import { useHems } from "@/context/HemsContext"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import { PageHero } from "@/components/layout/PageHero"
 import { Card } from "@/components/ui/card"
-import { theme } from "@/lib/config/theme"
 import { Button } from "@/components/ui/button"
 import { motion, AnimatePresence } from "framer-motion"
 
@@ -24,11 +20,9 @@ export function DirectoryView() {
     const [searchTerm, setSearchTerm] = useState("")
     const [viewMode, setViewMode] = useState<"projects" | "available">("projects")
 
-    // 1. Data Processing (Memoized)
     const { squads, talentPool, assignedCount } = useMemo(() => {
         const activeProjects = projects.filter(p => p.status === 'ACTIVE')
-        
-        // Helper to get consistent person data from either User or Employee objects
+
         const normalize = (p: any) => ({
             id: p.id,
             full_name: p.full_name || p.name || 'Unknown',
@@ -39,7 +33,6 @@ export function DirectoryView() {
             status: p.status || 'Active'
         })
 
-        // Calculate assigned count manually
         const allAssignedIds = new Set<string>()
         activeProjects.forEach(p => {
             if (p.teamLeadId) allAssignedIds.add(p.teamLeadId)
@@ -51,7 +44,7 @@ export function DirectoryView() {
         const projectSquads = activeProjects.map(project => {
             const rawLead = users.find(u => u.id === project.teamLeadId) || employees.find(e => e.id === project.teamLeadId)
             const lead = rawLead ? normalize(rawLead) : null
-            
+
             const members = (project.memberIds || []).map(id => {
                 const raw = users.find(u => u.id === id) || employees.find(e => e.id === id)
                 return raw ? normalize(raw) : null
@@ -66,22 +59,21 @@ export function DirectoryView() {
 
         return {
             squads: projectSquads,
-            talentPool: users.filter(u => u.globalRole !== 'HR_ADMIN').map(normalize), // Exclude HR admins from directory
+            talentPool: users.filter(u => u.globalRole !== 'HR_ADMIN').map(normalize),
             assignedCount: allAssignedIds.size
         }
     }, [data, employees, projects, users])
 
-    // 2. Filtered lists based on search (Memoized)
     const { filteredSquads, filteredAvailable } = useMemo(() => {
         const query = searchTerm.toLowerCase()
-        
+
         return {
-            filteredSquads: squads.filter(s => 
+            filteredSquads: squads.filter(s =>
                 s.title.toLowerCase().includes(query) ||
                 (s.lead as any)?.full_name?.toLowerCase().includes(query) ||
                 s.members.some((m: any) => m.full_name.toLowerCase().includes(query))
             ),
-            filteredAvailable: talentPool.filter(e => 
+            filteredAvailable: talentPool.filter(e =>
                 e.full_name.toLowerCase().includes(query) ||
                 e.position.toLowerCase().includes(query) ||
                 e.department.toLowerCase().includes(query)
@@ -89,193 +81,166 @@ export function DirectoryView() {
         }
     }, [squads, talentPool, searchTerm])
 
-    const StatCard = ({ title, value, icon: Icon, colorClass }: any) => (
-        <Card className="flex flex-col justify-between h-full bg-white border-none shadow-sm shadow-green-900/5 hover:shadow-md transition-shadow rounded-[2rem] p-6">
-            <div className="flex justify-between items-start mb-4">
-                <div className={cn("p-3 rounded-2xl", colorClass)}>
-                    <Icon size={20} className="text-current" />
-                </div>
+    const StatCard = ({ title, value, icon: Icon, tint }: any) => (
+        <Card className="flex items-center justify-between p-5" elevated>
+            <div>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.125px] text-[var(--ink-muted)]">{title}</p>
+                <h3 className="text-[28px] font-bold tracking-heading-2 text-[var(--ink)] mt-1 tabular-nums">{value}</h3>
             </div>
-            <div className="space-y-0.5">
-                <h3 className="text-2xl font-black text-[#0a3b2a]">{value}</h3>
-                <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">{title}</p>
+            <div className={cn("notion-sticker w-10 h-10 rounded-[8px] border border-[var(--hairline)] flex items-center justify-center", tint)}>
+                <Icon size={18} />
             </div>
         </Card>
     )
 
     return (
-        <div className="space-y-8 pb-20">
+        <div className="space-y-7 pb-12">
             <PageHero
-                title="Resource Command"
+                eyebrow="People"
+                title="Team Directory & Squads"
                 subtitle="Manage project allocations and monitor employee deployment across the organization."
                 action={
-                    <div className="flex items-center gap-3">
-                         <button
-                            className={cn(theme.primaryButton, "flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold shadow-lg shadow-green-900/10")}
-                            onClick={() => {
-                                addEmployee({
-                                    full_name: "New Specialist",
-                                    email: `specialist.${Date.now()}@company.com`,
-                                    position: "Technical Architect",
-                                    department: "Engineering",
-                                    status: "Active",
-                                    created_at: new Date().toISOString(),
-                                })
-                            }}
-                        >
-                            <Plus size={18} />
-                            Add Talent
-                        </button>
-                    </div>
+                    <Button
+                        variant="pill"
+                        onClick={() => {
+                            addEmployee({
+                                full_name: "New Specialist",
+                                email: `specialist.${Date.now()}@company.com`,
+                                position: "Technical Architect",
+                                department: "Engineering",
+                                status: "Active",
+                                created_at: new Date().toISOString(),
+                            })
+                        }}
+                    >
+                        <Plus size={16} />
+                        Add Talent
+                    </Button>
                 }
             />
 
-            {/* Stats Summary */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <StatCard
-                    title="Active Squads"
-                    value={squads.length}
-                    icon={FolderKanban}
-                    colorClass="bg-green-50 text-[#0a3b2a]"
-                />
-                <StatCard
-                    title="Assigned Personnel"
-                    value={assignedCount}
-                    icon={UserCheck}
-                    colorClass="bg-emerald-50 text-emerald-600"
-                />
-                <StatCard
-                    title="Total Workforce"
-                    value={talentPool.length}
-                    icon={UserPlus}
-                    colorClass="bg-amber-50 text-teal-900"
-                />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <StatCard title="Active Squads" value={squads.length} icon={FolderKanban} tint="bg-[#62aef0]/15 text-[#0075de]" />
+                <StatCard title="Assigned Personnel" value={assignedCount} icon={UserCheck} tint="bg-[#2a9d99]/15 text-[#2a9d99]" />
+                <StatCard title="Total Workforce" value={talentPool.length} icon={UserPlus} tint="bg-[#d6b6f6]/25 text-[#391c57] dark:text-[#d6b6f6]" />
             </div>
 
-            {/* View Toggle & Search */}
-            <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-                <div className="flex p-1.5 bg-white shadow-sm border border-green-50 rounded-[1.5rem] w-full md:w-auto">
-                    <button 
+            <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div className="inline-flex p-1 bg-[var(--bg-surface)] border border-[var(--hairline)] rounded-[8px] w-full md:w-auto">
+                    <button
                         onClick={() => setViewMode("projects")}
                         className={cn(
-                            "flex-1 md:flex-none px-8 py-3 rounded-[1.25rem] text-sm font-bold transition-all flex items-center justify-center gap-2",
-                            viewMode === "projects" 
-                                ? "bg-[#0a3b2a] text-white shadow-lg" 
-                                : "text-slate-400 hover:text-[#0a3b2a]"
+                            "flex-1 md:flex-none px-4 py-1.5 rounded-[5px] text-sm font-medium transition-all flex items-center justify-center gap-2",
+                            viewMode === "projects"
+                                ? "bg-[#0075de] text-white"
+                                : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                         )}
                     >
-                        <LayoutGrid size={18} />
+                        <LayoutGrid size={15} />
                         Active Squads
                     </button>
-                    <button 
+                    <button
                         onClick={() => setViewMode("available")}
                         className={cn(
-                            "flex-1 md:flex-none px-8 py-3 rounded-[1.25rem] text-sm font-bold transition-all flex items-center justify-center gap-2",
-                            viewMode === "available" 
-                                ? "bg-[#0a3b2a] text-white shadow-lg" 
-                                : "text-slate-400 hover:text-[#0a3b2a]"
+                            "flex-1 md:flex-none px-4 py-1.5 rounded-[5px] text-sm font-medium transition-all flex items-center justify-center gap-2",
+                            viewMode === "available"
+                                ? "bg-[#0075de] text-white"
+                                : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                         )}
                     >
-                        <Users size={18} />
+                        <Users size={15} />
                         Talent Pool
                     </button>
                 </div>
 
-                <div className="relative w-full md:w-96">
-                    <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+                <div className="relative w-full md:w-80">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-faint)]" size={16} />
                     <input
                         type="text"
-                        placeholder={viewMode === 'projects' ? "Search squads or members..." : "Search available talent..."}
+                        placeholder={viewMode === 'projects' ? "Search squads or members..." : "Search talent..."}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-14 pr-6 py-4 bg-white border-none shadow-sm shadow-green-900/5 rounded-[1.5rem] text-sm focus:outline-none focus:ring-2 focus:ring-[#0a3b2a]/10 transition-all font-medium text-slate-700"
+                        className="notion-input pl-9"
                     />
                 </div>
             </div>
 
-            {/* Content Display */}
             <AnimatePresence mode="wait">
                 {viewMode === "projects" ? (
-                    <motion.div 
+                    <motion.div
                         key="squads"
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
-                        className="grid grid-cols-1 lg:grid-cols-2 gap-8"
+                        exit={{ opacity: 0, y: -8 }}
+                        className="grid grid-cols-1 lg:grid-cols-2 gap-6"
                     >
                         {filteredSquads.map((squad) => (
-                            <Card key={squad.id} className="p-8 border-none bg-white shadow-[0_8px_40px_rgba(10,59,42,0.04)] hover:shadow-[0_12px_60px_rgba(10,59,42,0.08)] transition-all rounded-[2.5rem] relative overflow-hidden group">
-                                <div className="absolute top-0 right-0 w-40 h-40 bg-emerald-50 rounded-full -mr-20 -mt-20 blur-3xl opacity-50 group-hover:opacity-70 transition-opacity" />
-                                
-                                <div className="flex items-start justify-between mb-8 relative z-10">
+                            <Card key={squad.id} className="p-6" elevated>
+                                <div className="flex items-start justify-between mb-6">
                                     <div>
-                                        <div className="flex items-center gap-2 mb-2">
-                                            <span className="px-3 py-1 bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase tracking-widest rounded-full">
+                                        <div className="flex items-center gap-2 mb-1.5">
+                                            <span className="px-2.5 py-0.5 bg-[#0075de]/10 text-[#0075de] text-[11px] font-semibold rounded-full">
                                                 Active Squad
                                             </span>
-                                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
-                                                ID: {squad.id.substring(0,6)}
+                                            <span className="text-[11px] text-[var(--ink-faint)] font-mono">
+                                                #{squad.id.substring(0, 6)}
                                             </span>
                                         </div>
-                                        <h3 className="text-2xl font-black text-[#0a3b2a]">{squad.title}</h3>
-                                        <p className="text-slate-500 text-sm font-medium mt-1">{squad.description || 'Global Initiative Project'}</p>
+                                        <h3 className="text-lg font-bold text-[var(--ink)]">{squad.title}</h3>
+                                        <p className="text-[var(--ink-muted)] text-xs mt-0.5">{squad.description || 'Workspace Initiative'}</p>
                                     </div>
-                                    <Button variant="ghost" size="icon" className="rounded-full text-slate-400 hover:text-[#0a3b2a] hover:bg-green-50">
-                                        <MoreHorizontal size={24} />
+                                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                                        <MoreHorizontal size={16} />
                                     </Button>
                                 </div>
 
-                                <div className="space-y-6 relative z-10">
-                                    {/* Team Lead */}
-                                    <div className="bg-[#f8faf6] p-5 rounded-[2rem] border border-green-50/50">
-                                        <div className="flex items-center gap-4">
+                                <div className="space-y-5">
+                                    <div className="bg-[var(--bg-canvas-soft)] p-4 rounded-[10px] border border-[var(--hairline)]">
+                                        <div className="flex items-center gap-3.5">
                                             <div className="relative">
-                                                <div className="w-14 h-14 rounded-2xl bg-[#0a3b2a] text-white flex items-center justify-center font-bold text-xl ring-4 ring-white shadow-sm">
+                                                <div className="w-11 h-11 rounded-[8px] bg-[#0075de] text-white flex items-center justify-center font-bold text-base">
                                                     {(squad.lead as any)?.full_name?.[0] || '?'}
                                                 </div>
-                                                <div className="absolute -top-2 -right-2 w-7 h-7 bg-amber-400 rounded-lg flex items-center justify-center border-2 border-white shadow-sm">
-                                                    <Crown size={14} className="text-[#0a3b2a]" />
+                                                <div className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-[#dd5b00] rounded-full flex items-center justify-center border-2 border-[var(--bg-surface)] text-white">
+                                                    <Crown size={10} />
                                                 </div>
                                             </div>
                                             <div>
-                                                <div className="text-[10px] font-black text-emerald-700 uppercase tracking-widest mb-0.5">Team Lead</div>
-                                                <div className="font-bold text-[#0a3b2a]">{(squad.lead as any)?.full_name || 'Unassigned'}</div>
-                                                <div className="text-xs text-slate-500">{(squad.lead as any)?.position || 'Lead Architect'}</div>
+                                                <div className="text-[10px] font-semibold text-[#0075de] uppercase tracking-wider">Team Lead</div>
+                                                <div className="font-semibold text-sm text-[var(--ink)]">{(squad.lead as any)?.full_name || 'Unassigned'}</div>
+                                                <div className="text-xs text-[var(--ink-muted)]">{(squad.lead as any)?.position || 'Lead Architect'}</div>
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Members List */}
                                     <div>
-                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 px-2">Squad Members ({squad.members.length})</h4>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <h4 className="text-[11px] font-semibold text-[var(--ink-faint)] uppercase tracking-[0.125px] mb-3">
+                                            Squad Members ({squad.members.length})
+                                        </h4>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                             {squad.members.map((member: any) => (
-                                                <div key={member.id} className="flex items-center gap-3 p-3 bg-white border border-green-50 rounded-2xl hover:border-emerald-200 hover:shadow-sm transition-all group/member">
-                                                    <div className="w-10 h-10 rounded-xl bg-slate-50 text-[#0a3b2a] border border-slate-100 flex items-center justify-center font-bold text-sm">
+                                                <div key={member.id} className="flex items-center gap-2.5 p-2.5 bg-[var(--bg-canvas-soft)] border border-[var(--hairline)] rounded-[8px] group/member">
+                                                    <div className="w-8 h-8 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--hairline)] text-[var(--ink)] flex items-center justify-center font-semibold text-xs shrink-0">
                                                         {member.full_name?.[0] || 'M'}
                                                     </div>
                                                     <div className="min-w-0 flex-1">
-                                                        <div className="font-bold text-[#0a3b2a] text-xs truncate">{member.full_name}</div>
-                                                        <div className="text-[10px] text-slate-400 truncate">{member.position}</div>
+                                                        <div className="font-medium text-[var(--ink)] text-xs truncate">{member.full_name}</div>
+                                                        <div className="text-[11px] text-[var(--ink-muted)] truncate">{member.position}</div>
                                                     </div>
-                                                    <button className="p-1.5 text-slate-300 hover:text-emerald-600 opacity-0 group-hover/member:opacity-100 transition-opacity">
-                                                        <Mail size={14} />
+                                                    <button className="p-1 text-[var(--ink-faint)] hover:text-[#0075de] opacity-0 group-hover/member:opacity-100 transition-opacity">
+                                                        <Mail size={13} />
                                                     </button>
                                                 </div>
                                             ))}
                                         </div>
                                     </div>
 
-                                    <div className="pt-4 flex items-center justify-between border-t border-green-50">
-                                        <div className="flex -space-x-3">
-                                            {[1,2,3].map(i => (
-                                                <div key={i} className="w-8 h-8 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-400">
-                                                    +{i}
-                                                </div>
-                                            ))}
-                                        </div>
-                                        <Button variant="ghost" className="text-[#0a3b2a] font-bold text-xs gap-2 hover:bg-green-50 rounded-xl">
-                                            View Performance <ArrowRight size={14} />
+                                    <div className="pt-3 flex items-center justify-between border-t border-[var(--hairline)]">
+                                        <span className="text-xs text-[var(--ink-muted)]">
+                                            {squad.members.length + (squad.lead ? 1 : 0)} total members
+                                        </span>
+                                        <Button variant="link" size="sm" className="h-7 p-0 text-xs">
+                                            View Performance <ArrowRight size={13} className="ml-1" />
                                         </Button>
                                     </div>
                                 </div>
@@ -283,61 +248,62 @@ export function DirectoryView() {
                         ))}
                     </motion.div>
                 ) : (
-                    <motion.div 
+                    <motion.div
                         key="available"
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
-                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+                        exit={{ opacity: 0, y: -8 }}
+                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
                     >
                         {filteredAvailable.map((e) => (
-                            <Card key={e.id} className="p-6 border-none bg-white shadow-[0_8px_30px_rgba(0,0,0,0.02)] hover:shadow-[0_12px_40px_rgba(10,59,42,0.06)] transition-all rounded-[2rem] group border border-transparent hover:border-green-100">
-                                <div className="flex items-center gap-4 mb-6">
-                                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#f8faf6] to-emerald-50 border border-green-100 flex items-center justify-center text-[#0a3b2a] font-bold text-xl group-hover:scale-105 transition-transform">
-                                        {e.full_name[0]}
+                            <Card key={e.id} className="p-5 flex flex-col justify-between" elevated>
+                                <div>
+                                    <div className="flex items-center gap-3.5 mb-4">
+                                        <div className="w-11 h-11 rounded-[8px] bg-[#0075de]/10 border border-[var(--hairline)] flex items-center justify-center text-[#0075de] font-bold text-base">
+                                            {e.full_name[0]}
+                                        </div>
+                                        <div className="min-w-0">
+                                            <h4 className="font-semibold text-sm text-[var(--ink)] truncate">{e.full_name}</h4>
+                                            <p className="text-[11px] text-[var(--ink-muted)] font-medium uppercase tracking-wider mt-0.5">{e.department}</p>
+                                        </div>
                                     </div>
-                                    <div className="min-w-0">
-                                        <h4 className="font-black text-[#0a3b2a] truncate leading-tight">{e.full_name}</h4>
-                                        <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wider mt-0.5">{e.department}</p>
-                                    </div>
-                                </div>
 
-                                <div className="space-y-4 mb-6">
-                                    <div className="flex items-center gap-3 text-xs text-slate-600 font-medium bg-[#f8faf6] p-2.5 rounded-xl border border-green-50/50">
-                                        <Briefcase size={14} className="text-emerald-700" />
-                                        {e.position}
-                                    </div>
-                                    <div className="flex items-center gap-3 text-xs text-slate-600 font-medium bg-[#f8faf6] p-2.5 rounded-xl border border-green-50/50">
-                                        <Mail size={14} className="text-emerald-700" />
-                                        <span className="truncate">{e.email}</span>
+                                    <div className="space-y-2 mb-5">
+                                        <div className="flex items-center gap-2.5 text-xs text-[var(--ink-secondary)] bg-[var(--bg-canvas-soft)] px-2.5 py-2 rounded-[6px] border border-[var(--hairline)]">
+                                            <Briefcase size={13} className="text-[#0075de] shrink-0" />
+                                            <span className="truncate">{e.position}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2.5 text-xs text-[var(--ink-secondary)] bg-[var(--bg-canvas-soft)] px-2.5 py-2 rounded-[6px] border border-[var(--hairline)]">
+                                            <Mail size={13} className="text-[#0075de] shrink-0" />
+                                            <span className="truncate">{e.email}</span>
+                                        </div>
                                     </div>
                                 </div>
 
                                 <div className="flex items-center gap-2">
-                                     <Button 
-                                        className="w-full bg-[#0a3b2a] hover:bg-[#0d4a36] text-white rounded-xl h-11 text-xs font-bold gap-2"
+                                    <Button
+                                        variant="pill"
+                                        size="sm"
+                                        className="flex-1 text-xs"
                                         onClick={() => {
-                                            // Trigger create project flow
-                                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                                            toast.info(`Ready to deploy ${e.full_name}. Use the 'New Project' button above to start.`);
+                                            window.scrollTo({ top: 0, behavior: 'smooth' })
+                                            toast.info(`Ready to deploy ${e.full_name} to a project.`)
                                         }}
                                     >
-                                        <Plus size={16} /> Deploy to Project
+                                        <Plus size={14} /> Deploy
                                     </Button>
-                                    <Button variant="ghost" size="icon" className="h-11 w-11 rounded-xl bg-slate-50 text-slate-500 hover:bg-green-50 hover:text-[#0a3b2a]">
-                                        <MessageSquare size={18} />
+                                    <Button variant="utility" size="icon" className="h-8 w-8">
+                                        <MessageSquare size={14} />
                                     </Button>
                                 </div>
                             </Card>
                         ))}
 
                         {filteredAvailable.length === 0 && (
-                            <div className="col-span-full py-20 text-center">
-                                <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                                    <UserCheck size={40} className="text-green-200" />
-                                </div>
-                                <h3 className="text-xl font-bold text-[#0a3b2a]">No Available Talent</h3>
-                                <p className="text-slate-400 mt-2">Every team member is currently allocated to an active squad.</p>
+                            <div className="col-span-full py-16 text-center rounded-[16px] border border-dashed border-[var(--hairline)] bg-[var(--bg-canvas-soft)]">
+                                <UserCheck size={32} className="text-[var(--ink-faint)] mx-auto mb-3" />
+                                <h3 className="text-base font-semibold text-[var(--ink)]">No Talent Found</h3>
+                                <p className="text-xs text-[var(--ink-muted)] mt-1">Try adjusting your search query.</p>
                             </div>
                         )}
                     </motion.div>
@@ -346,19 +312,3 @@ export function DirectoryView() {
         </div>
     )
 }
-
-const ArrowRight = ({ size, className }: any) => (
-    <svg 
-        width={size} 
-        height={size} 
-        viewBox="0 0 24 24" 
-        fill="none" 
-        stroke="currentColor" 
-        strokeWidth="2.5" 
-        strokeLinecap="round" 
-        strokeLinejoin="round" 
-        className={className}
-    >
-        <path d="M5 12h14m-7-7 7 7-7 7" />
-    </svg>
-)

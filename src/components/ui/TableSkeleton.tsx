@@ -8,30 +8,28 @@ interface TableSkeletonProps {
 
 export function TableSkeleton({ rows = 5, columns = 4, className }: TableSkeletonProps) {
     return (
-        <div className={cn("bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden", className)}>
-            {/* Header */}
-            <div className="flex gap-4 p-4 border-b border-[#E2E8F0] bg-[#FAFCF8]">
+        <div className={cn("bg-[var(--bg-surface)] rounded-[12px] border border-[var(--hairline)] overflow-hidden", className)}>
+            <div className="flex gap-4 p-4 border-b border-[var(--hairline)] bg-[var(--bg-canvas-soft)]">
                 {Array.from({ length: columns }).map((_, i) => (
                     <div
                         key={`header-${i}`}
-                        className="h-4 bg-gray-200 rounded animate-pulse"
+                        className="h-3.5 bg-[var(--hairline)] rounded animate-pulse"
                         style={{ width: `${100 / columns}%` }}
                     />
                 ))}
             </div>
 
-            {/* Rows */}
             {Array.from({ length: rows }).map((_, rowIndex) => (
                 <div
                     key={`row-${rowIndex}`}
-                    className="flex gap-4 p-4 border-b border-[#E2E8F0] last:border-b-0"
+                    className="flex gap-4 p-4 border-b border-[var(--hairline)] last:border-b-0"
                 >
                     {Array.from({ length: columns }).map((_, colIndex) => (
                         <div
                             key={`cell-${rowIndex}-${colIndex}`}
-                            className="h-4 bg-gray-100 rounded animate-pulse"
+                            className="h-3.5 bg-[var(--bg-canvas-soft)] rounded animate-pulse"
                             style={{
-                                width: colIndex === 0 ? '30%' : `${70 / (columns - 1)}%`,
+                                width: colIndex === 0 ? '30%' : `${70 / Math.max(columns - 1, 1)}%`,
                                 animationDelay: `${(rowIndex * columns + colIndex) * 50}ms`
                             }}
                         />

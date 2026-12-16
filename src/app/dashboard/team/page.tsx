@@ -12,10 +12,10 @@ export default function TeamPage() {
     if (isLoading) {
         return (
             <PageContainer>
-                <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-                    <Loader2 className="w-10 h-10 text-[#0a3b2a] animate-spin opacity-20" />
-                    <p className="text-[#0a3b2a] font-bold text-sm animate-pulse tracking-widest uppercase">
-                        Syncing Squad Data...
+                <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
+                    <Loader2 className="w-7 h-7 text-[#0075de] animate-spin" />
+                    <p className="text-[var(--ink-muted)] font-medium text-xs tracking-wider uppercase">
+                        Syncing team data...
                     </p>
                 </div>
             </PageContainer>

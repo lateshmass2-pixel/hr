@@ -23,11 +23,11 @@ interface ProStatCardProps {
 }
 
 const badgeColors = {
-    emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    blue: 'bg-blue-50 text-blue-700 border-blue-200',
-    purple: 'bg-purple-50 text-purple-700 border-purple-200',
-    amber: 'bg-amber-50 text-amber-700 border-amber-200',
-    coral: 'bg-[#0A3B2A]/10 text-[#0A3B2A] border-[#0A3B2A]/20'
+    emerald: 'bg-[#1aae39]/10 text-[#1aae39] border-[#1aae39]/20',
+    blue: 'bg-[#0075de]/10 text-[#0075de] border-[#0075de]/20',
+    purple: 'bg-[#d6b6f6]/25 text-[#391c57] dark:text-[#d6b6f6] border-[#d6b6f6]/40',
+    amber: 'bg-[#dd5b00]/10 text-[#dd5b00] border-[#dd5b00]/20',
+    coral: 'bg-[#ff64c8]/10 text-[#ff64c8] border-[#ff64c8]/20'
 }
 
 export function ProStatCard({
@@ -36,77 +36,63 @@ export function ProStatCard({
     trend,
     sparklineData,
     icon,
-    iconGradient = 'from-[#0A3B2A] to-[#064e3b]',
     href,
     badge,
-    badgeColor = 'emerald'
+    badgeColor = 'blue'
 }: ProStatCardProps) {
-    // Transform sparkline data for recharts
     const chartData = sparklineData?.map((v, i) => ({ value: v, index: i })) || []
 
     const CardContent = (
         <motion.div
-            whileHover={{ y: -4, scale: 1.01 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+            whileHover={{ y: -2 }}
+            transition={{ duration: 0.15 }}
             className={cn(
-                "relative overflow-hidden bg-white p-5 rounded-3xl border border-[#E2E8F0]",
-                "shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer group h-full"
+                "relative overflow-hidden bg-[var(--bg-surface)] p-5 rounded-[12px] border border-[var(--hairline)]",
+                "hover:shadow-notion-1 transition-all duration-200 cursor-pointer group h-full"
             )}
         >
-            {/* Sparkline Background */}
             {sparklineData && sparklineData.length > 0 && (
-                <div className="absolute bottom-0 left-0 right-0 h-16 opacity-20 group-hover:opacity-30 transition-opacity">
+                <div className="absolute bottom-0 left-0 right-0 h-14 opacity-15 group-hover:opacity-25 transition-opacity">
                     <ResponsiveContainer width="100%" height="100%">
                         <AreaChart data={chartData} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
                             <defs>
-                                <linearGradient id="sparkGradient" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stopColor="#0A3B2A" stopOpacity={0.4} />
-                                    <stop offset="100%" stopColor="#0A3B2A" stopOpacity={0} />
+                                <linearGradient id="notionSpark" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor="#0075de" stopOpacity={0.35} />
+                                    <stop offset="100%" stopColor="#0075de" stopOpacity={0} />
                                 </linearGradient>
                             </defs>
                             <Area
                                 type="monotone"
                                 dataKey="value"
-                                stroke="#0A3B2A"
-                                strokeWidth={2}
-                                fill="url(#sparkGradient)"
+                                stroke="#0075de"
+                                strokeWidth={1.75}
+                                fill="url(#notionSpark)"
                             />
                         </AreaChart>
                     </ResponsiveContainer>
                 </div>
             )}
 
-            {/* Top Row: Icon + Badge/Trend */}
-            <div className="flex justify-between items-start mb-2 relative z-10">
-                <div className={cn(
-                    "w-12 h-12 rounded-2xl flex items-center justify-center text-white",
-                    "bg-gradient-to-br shadow-md group-hover:scale-105 transition-transform",
-                    iconGradient
-                )}>
+            <div className="flex justify-between items-start mb-3 relative z-10">
+                <div className="w-10 h-10 rounded-[8px] flex items-center justify-center bg-[var(--bg-canvas-soft)] border border-[var(--hairline)] text-[#0075de]">
                     {icon}
                 </div>
 
-                {/* Trend Indicator */}
                 {trend && (
                     <span className={cn(
-                        "text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1 border",
+                        "text-[11px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 border",
                         trend.isPositive !== false
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                            : "bg-red-50 text-red-700 border-red-200"
+                            ? "bg-[#1aae39]/10 text-[#1aae39] border-[#1aae39]/20"
+                            : "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20"
                     )}>
-                        {trend.isPositive !== false ? (
-                            <TrendingUp size={10} />
-                        ) : (
-                            <TrendingDown size={10} />
-                        )}
+                        {trend.isPositive !== false ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
                         {trend.label}
                     </span>
                 )}
 
-                {/* Badge (alternative to trend) */}
                 {badge && !trend && (
                     <span className={cn(
-                        "text-xs font-medium px-2 py-1 rounded-full border",
+                        "text-[11px] font-semibold px-2 py-0.5 rounded-full border",
                         badgeColors[badgeColor]
                     )}>
                         {badge}
@@ -114,13 +100,11 @@ export function ProStatCard({
                 )}
             </div>
 
-            {/* Value */}
-            <div className="text-3xl font-bold text-[#0F172A] mt-3 relative z-10">
+            <div className="text-[28px] font-bold tracking-heading-2 text-[var(--ink)] mt-2 relative z-10 tabular-nums">
                 {value}
             </div>
 
-            {/* Title */}
-            <div className="text-sm text-[#475569] relative z-10">
+            <div className="text-sm text-[var(--ink-muted)] relative z-10">
                 {title}
             </div>
         </motion.div>

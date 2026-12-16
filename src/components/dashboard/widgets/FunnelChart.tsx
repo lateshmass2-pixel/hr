@@ -13,46 +13,44 @@ interface FunnelChartProps {
     data: FunnelData[];
 }
 
-const COLORS = ['#14532d', '#15803d', '#16a34a', '#86efac']; // Green spectrum: 900, 700, 600, 300
+// Notion Blue + Sticker Palette Spectrum
+const COLORS = ['#0075de', '#62aef0', '#2a9d99', '#1aae39'];
 
 export function FunnelChart({ data }: FunnelChartProps) {
     if (!data || data.length === 0) {
         return (
-            <div className="flex h-[300px] w-full items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-gray-50/50">
-                <p className="text-sm text-gray-500">No funnel data available</p>
+            <div className="flex h-[300px] w-full items-center justify-center rounded-[12px] border border-dashed border-[var(--hairline)] bg-[var(--bg-canvas-soft)]">
+                <p className="text-sm text-[var(--ink-muted)]">No funnel data available</p>
             </div>
         );
     }
 
-    // Calculate conversion rates
-    const maxVal = Math.max(...data.map(d => d.value));
+    const maxVal = Math.max(...data.map(d => d.value), 1);
 
     return (
         <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="rounded-3xl bg-white p-6 shadow-xl shadow-slate-200/50 ring-1 ring-slate-100"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="notion-card-elevated p-6"
         >
             <div className="mb-6 flex items-center justify-between">
                 <div>
-                    <h3 className="text-lg font-bold text-slate-900">Hiring Funnel</h3>
-                    <p className="text-sm text-slate-500">Candidate progression overview</p>
+                    <h3 className="text-[18px] font-bold tracking-title text-[var(--ink)]">Hiring Funnel</h3>
+                    <p className="text-sm text-[var(--ink-muted)]">Candidate progression overview</p>
                 </div>
-                <div className="flex items-center gap-2">
-                    <span className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-                        <span className="h-2 w-2 rounded-full bg-blue-400" /> Conversions
-                    </span>
-                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--bg-canvas-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-muted)]">
+                    <span className="h-2 w-2 rounded-full bg-[#0075de]" /> Pipeline
+                </span>
             </div>
 
-            <div className="h-[300px] w-full">
+            <div className="h-[280px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                         layout="vertical"
                         data={data}
-                        margin={{ top: 0, right: 30, left: 20, bottom: 5 }}
-                        barSize={32}
+                        margin={{ top: 0, right: 24, left: 16, bottom: 5 }}
+                        barSize={28}
                     >
                         <XAxis type="number" hide />
                         <YAxis
@@ -60,22 +58,22 @@ export function FunnelChart({ data }: FunnelChartProps) {
                             type="category"
                             axisLine={false}
                             tickLine={false}
-                            tick={{ fill: '#64748B', fontSize: 13, fontWeight: 500 }}
-                            width={80}
+                            tick={{ fill: 'var(--ink-muted)', fontSize: 13, fontWeight: 500 }}
+                            width={84}
                         />
                         <Tooltip
-                            cursor={{ fill: '#F1F5F9', opacity: 0.4 }}
+                            cursor={{ fill: 'var(--bg-surface-hover)' }}
                             content={({ active, payload }) => {
                                 if (active && payload && payload.length) {
-                                    const data = payload[0].payload;
+                                    const item = payload[0].payload;
                                     return (
-                                        <div className="rounded-xl border border-slate-100 bg-white p-3 shadow-xl">
-                                            <p className="font-semibold text-slate-900">{data.name}</p>
-                                            <p className="text-sm text-slate-500">
-                                                Candidates: <span className="font-medium text-slate-900">{data.value}</span>
+                                        <div className="rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-surface)] p-3 shadow-notion-2">
+                                            <p className="font-semibold text-[var(--ink)] text-sm">{item.name}</p>
+                                            <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+                                                Candidates: <span className="font-semibold text-[var(--ink)]">{item.value}</span>
                                             </p>
-                                            <p className="mt-1 text-xs text-slate-400">
-                                                {Math.round((data.value / maxVal) * 100)}% of total
+                                            <p className="mt-1 text-[11px] text-[var(--ink-faint)]">
+                                                {Math.round((item.value / maxVal) * 100)}% of top stage
                                             </p>
                                         </div>
                                     );
@@ -83,7 +81,7 @@ export function FunnelChart({ data }: FunnelChartProps) {
                                 return null;
                             }}
                         />
-                        <Bar dataKey="value" radius={[0, 4, 4, 0]} animationDuration={1500}>
+                        <Bar dataKey="value" radius={[0, 5, 5, 0]} animationDuration={900}>
                             {data.map((entry, index) => (
                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
@@ -92,22 +90,26 @@ export function FunnelChart({ data }: FunnelChartProps) {
                 </ResponsiveContainer>
             </div>
 
-            {/* Conversion Stat - Simplified footer */}
-            <div className="mt-4 flex items-center justify-between border-t border-slate-50 pt-4">
+            <div className="mt-4 flex items-center justify-between border-t border-[var(--hairline)] pt-4">
                 <div>
-                    <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Applications</p>
-                    <p className="text-lg font-bold text-slate-900">{data.find(d => d.name === 'Applied')?.value || 0}</p>
+                    <p className="text-[11px] font-semibold text-[var(--ink-faint)] uppercase tracking-[0.125px]">
+                        Total Applications
+                    </p>
+                    <p className="text-lg font-bold text-[var(--ink)] tabular-nums">
+                        {data.find(d => d.name === 'Applied')?.value || 0}
+                    </p>
                 </div>
                 <div className="text-right">
-                    <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Conversion Rate</p>
-                    <p className="text-lg font-bold text-emerald-600">
+                    <p className="text-[11px] font-semibold text-[var(--ink-faint)] uppercase tracking-[0.125px]">
+                        Conversion Rate
+                    </p>
+                    <p className="text-lg font-bold text-[#0075de] tabular-nums">
                         {data.length > 0 && data[0].value > 0
                             ? ((data[data.length - 1].value / data[0].value) * 100).toFixed(1) + '%'
                             : '0%'}
                     </p>
                 </div>
             </div>
-
         </motion.div>
     );
 }

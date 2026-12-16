@@ -31,7 +31,8 @@ export function ApprovalActions({ requestId, compact = false }: { requestId: str
                 onClick={() => handleAction('approved')}
                 disabled={loading}
                 size={compact ? "icon" : "sm"}
-                className={compact ? "h-8 w-8 bg-green-100 text-green-700 hover:bg-green-200" : "bg-[#14532d] hover:bg-[#166534] text-white"}
+                variant={compact ? "utility" : "pill"}
+                className={compact ? "h-8 w-8 text-[#1aae39] hover:bg-[#1aae39]/10" : ""}
                 title="Approve"
             >
                 <Check className={compact ? "h-4 w-4" : "h-4 w-4 mr-1"} />
@@ -41,8 +42,8 @@ export function ApprovalActions({ requestId, compact = false }: { requestId: str
                 onClick={() => handleAction('rejected')}
                 disabled={loading}
                 size={compact ? "icon" : "sm"}
-                variant="outline"
-                className={compact ? "h-8 w-8 border-red-200 text-red-600 hover:bg-red-50" : "border-red-200 text-red-600 hover:bg-red-50"}
+                variant="utility"
+                className={compact ? "h-8 w-8 text-red-600 dark:text-red-400 hover:bg-red-500/10" : "text-red-600 dark:text-red-400"}
                 title="Reject"
             >
                 <X className={compact ? "h-4 w-4" : "h-4 w-4 mr-1"} />

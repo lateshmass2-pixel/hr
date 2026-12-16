@@ -289,16 +289,16 @@ export default function ProjectDetailsPage() {
     return (
         <div className="flex flex-col h-[calc(100vh-140px)]">
             {/* Command Header */}
-            <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgba(10,59,42,0.04)] px-8 py-6 shrink-0 flex items-center justify-between mb-6">
+            <div className="notion-card px-6 py-5 shrink-0 flex items-center justify-between mb-6">
                 <div className="flex items-center gap-4">
-                    <Link href="/dashboard/projects" className="p-2 hover:bg-green-50 rounded-xl transition-colors text-green-700">
+                    <Link href="/dashboard/projects" className="p-2 hover:bg-[var(--bg-surface-hover)] rounded-[8px] transition-colors text-[var(--ink-muted)] hover:text-[var(--ink)]">
                         <ArrowLeft size={18} />
                     </Link>
-                    <div className="w-12 h-12 bg-[#0A3B2A] rounded-2xl flex items-center justify-center text-white shadow-lg shadow-green-900/20">
-                        <Layout size={20} />
+                    <div className="w-10 h-10 bg-[#0075de]/10 text-[#0075de] border border-[var(--hairline)] rounded-[10px] flex items-center justify-center">
+                        <Layout size={18} />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-bold text-[#0A3B2A] flex items-center gap-3 tracking-tight">
+                        <h1 className="text-xl font-bold text-[var(--ink)] flex items-center gap-3 tracking-tight">
                             {project.title}
                             <Badge variant="outline" className={cn(
                                 "font-normal text-xs ml-2",
@@ -470,21 +470,20 @@ export default function ProjectDetailsPage() {
                                                             {...provided.droppableProps}
                                                             ref={provided.innerRef}
                                                             className={cn(
-                                                                "flex-1 bg-white rounded-3xl border border-dashed border-green-200 p-3 min-h-[500px] transition-all duration-300 shadow-[0_8px_30px_rgba(10,59,42,0.03)]",
-                                                                snapshot.isDraggingOver && "bg-green-50/50 border-green-400 ring-4 ring-green-50"
+                                                                "flex-1 bg-[var(--bg-surface)] rounded-[12px] border border-[var(--hairline)] p-3 min-h-[500px] transition-all duration-200",
+                                                                snapshot.isDraggingOver && "bg-[#0075de]/5 border-[#0075de]"
                                                             )}
                                                         >
-                                                            {/* Sticky Header with Pill Counter */}
-                                                            <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-md pb-3 mb-3 border-b border-green-100/50 flex items-center justify-between">
+                                                            <div className="sticky top-0 z-10 bg-[var(--bg-surface)]/90 backdrop-blur-md pb-3 mb-3 border-b border-[var(--hairline)] flex items-center justify-between">
                                                                 <div className="flex items-center gap-2">
-                                                                    <span className="text-sm font-bold text-[#0A3B2A] uppercase tracking-wider pl-1">{colId}</span>
+                                                                    <span className="text-xs font-semibold text-[var(--ink)] uppercase tracking-[0.125px] pl-1">{colId}</span>
                                                                     {pendingCount > 0 && (
-                                                                        <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-sm">
+                                                                        <span className="bg-[#dd5b00]/10 text-[#dd5b00] px-2 py-0.5 rounded-full text-[10px] font-semibold">
                                                                             {pendingCount} pending
                                                                         </span>
                                                                     )}
                                                                 </div>
-                                                                <span className="bg-green-50 text-green-700 px-2.5 py-0.5 rounded-full text-xs font-bold border border-green-200/50 shadow-sm">
+                                                                <span className="bg-[var(--bg-canvas-soft)] text-[var(--ink-muted)] px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--hairline)]">
                                                                     {colTasks.length}
                                                                 </span>
                                                             </div>
@@ -653,7 +652,7 @@ export default function ProjectDetailsPage() {
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Plus className="text-[#0A3B2A]" />
+                            <Plus className="text-[#0075de]" />
                             Create New Task
                         </DialogTitle>
                         <DialogDescription>
@@ -713,7 +712,7 @@ export default function ProjectDetailsPage() {
                             {tasksAdded ? "Done" : "Cancel"}
                         </Button>
                         <Button
-                            className="bg-[#0A3B2A] hover:bg-[#064e3b] text-white"
+                            variant="pill"
                             onClick={handleCreateTask}
                             disabled={!newTask.title}
                         >

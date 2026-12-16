@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { useOrganization } from "@/context/OrganizationContext"
 import { useHems } from "@/context/HemsContext"
 import { hasPermission } from "@/lib/rbac/types"
@@ -14,7 +14,6 @@ import {
 import { Button } from "@/components/ui/button"
 import { ProjectCard } from "./project-card"
 import CreateProjectModal from "@/components/projects/create-project-modal"
-import { getProjects, type Project } from "./actions"
 import { PageContainer } from "@/components/layout/PageContainer"
 import { PageHero } from "@/components/layout/PageHero"
 
@@ -31,13 +30,12 @@ export default function ProjectsPage() {
         setDeleteConfirmId(null)
     }
 
-    // Can this user create projects?
     const canCreate = role ? hasPermission(role, 'projects:create') : false
 
     if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-[60vh]">
-                <div className="w-8 h-8 border-2 border-green-600 border-t-transparent rounded-full animate-spin" />
+                <div className="w-7 h-7 border-2 border-[#0075de] border-t-transparent rounded-full animate-spin" />
             </div>
         )
     }
@@ -45,6 +43,7 @@ export default function ProjectsPage() {
     return (
         <PageContainer>
             <PageHero
+                eyebrow="Workspace"
                 title="Projects"
                 subtitle="Manage ongoing initiatives and track progress across your organization."
                 action={
@@ -54,8 +53,7 @@ export default function ProjectsPage() {
                 }
             />
 
-            {/* Project Grid */}
-            <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 auto-rows-min items-start">
+            <div className="grid gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 auto-rows-min items-start">
                 <AnimatePresence>
                     {projects.map((project) => (
                         <ProjectCard
@@ -70,33 +68,32 @@ export default function ProjectsPage() {
             </div>
 
             {projects.length === 0 && (
-                <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-green-200">
-                    <FolderKanban className="w-12 h-12 text-green-200 mx-auto mb-3" />
-                    <h3 className="text-lg font-semibold text-green-900">No projects yet</h3>
-                    <p className="text-green-600 text-sm mt-1 max-w-sm mx-auto">
+                <div className="text-center py-16 bg-[var(--bg-canvas-soft)] rounded-[16px] border border-dashed border-[var(--hairline)]">
+                    <FolderKanban className="w-10 h-10 text-[var(--ink-faint)] mx-auto mb-3" />
+                    <h3 className="text-base font-semibold text-[var(--ink)]">No projects yet</h3>
+                    <p className="text-[var(--ink-muted)] text-sm mt-1 max-w-sm mx-auto">
                         {canCreate ? 'Create your first project to get started.' : 'No projects have been assigned to you yet.'}
                     </p>
                 </div>
             )}
 
-            {/* 🔒 Delete Dialog — Only shown if user has delete permission */}
             <RoleGate permission="projects:delete">
                 <Dialog open={!!deleteConfirmId} onOpenChange={(open) => !open && setDeleteConfirmId(null)}>
-                    <DialogContent className="max-w-sm rounded-3xl border-0 shadow-xl">
+                    <DialogContent className="max-w-sm">
                         <DialogHeader>
-                            <DialogTitle className="text-red-600 flex items-center gap-2">
-                                <Trash2 size={18} /> Delete Project?
+                            <DialogTitle className="text-red-600 dark:text-red-400 flex items-center gap-2">
+                                <Trash2 size={17} /> Delete Project?
                             </DialogTitle>
-                            <DialogDescription className="text-slate-500">
+                            <DialogDescription>
                                 This will permanently remove the project and all its tasks.
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter className="gap-2">
-                            <Button variant="outline" onClick={() => setDeleteConfirmId(null)} className="rounded-xl border-green-200 text-green-700 hover:bg-green-50">
+                            <Button variant="utility" onClick={() => setDeleteConfirmId(null)}>
                                 Cancel
                             </Button>
                             <Button
-                                className="bg-red-600 hover:bg-red-700 text-white rounded-xl shadow-md"
+                                variant="destructive"
                                 onClick={() => {
                                     if (deleteConfirmId) handleDelete(deleteConfirmId)
                                 }}

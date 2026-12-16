@@ -77,12 +77,12 @@ export default function EmployeeProjectBoard() {
 
     return (
         <div className="flex h-[calc(100vh-140px)] -m-6 sm:-m-8">
-            <div className="flex-1 flex flex-col min-w-0 bg-[#FAFCF8]">
+            <div className="flex-1 flex flex-col min-w-0 bg-[var(--bg-canvas-soft)]">
                 {/* Simplified Header for Employee */}
-                <div className="bg-white border-b border-[#E2E8F0] px-8 py-5 flex items-center justify-between shrink-0">
+                <div className="bg-[var(--bg-surface)] border-b border-[var(--hairline)] px-8 py-5 flex items-center justify-between shrink-0">
                     <div>
                         <div className="flex items-center gap-3">
-                            <h1 className="text-2xl font-bold text-[#0F172A]">{project.title}</h1>
+                            <h1 className="text-2xl font-bold text-[var(--ink)]">{project.title}</h1>
                             <Badge variant="secondary">Worker View</Badge>
                         </div>
                     </div>
@@ -94,10 +94,10 @@ export default function EmployeeProjectBoard() {
                         {['To Do', 'In Progress', 'Review', 'Done'].map(col => {
                             const colTasks = projectTasks.filter(t => t.status === col)
                             return (
-                                <div key={col} className="w-80 shrink-0 flex flex-col h-full rounded-2xl bg-[#F1F5F9]/50 border border-[#E2E8F0]/50">
-                                    <div className="p-4 flex items-center justify-between">
-                                        <h4 className="font-semibold text-[#475569] text-sm">{col}</h4>
-                                        <span className="bg-white px-2 py-0.5 rounded-full text-xs font-medium text-[#94A3B8] shadow-sm">
+                                <div key={col} className="w-80 shrink-0 flex flex-col h-full rounded-[12px] bg-[var(--bg-surface)] border border-[var(--hairline)]">
+                                    <div className="p-4 flex items-center justify-between border-b border-[var(--hairline)]">
+                                        <h4 className="font-semibold text-[var(--ink)] text-sm">{col}</h4>
+                                        <span className="bg-[var(--bg-canvas-soft)] border border-[var(--hairline)] px-2 py-0.5 rounded-full text-xs font-medium text-[var(--ink-muted)]">
                                             {colTasks.length}
                                         </span>
                                     </div>
@@ -112,12 +112,12 @@ export default function EmployeeProjectBoard() {
                                                         layoutId={task.id}
                                                         initial={{ opacity: 0 }}
                                                         animate={{ opacity: 1 }}
-                                                        className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-sm group hover:shadow-md transition-shadow"
+                                                        className="bg-[var(--bg-canvas-soft)] p-4 rounded-[10px] border border-[var(--hairline)] group hover:shadow-notion-1 transition-shadow"
                                                     >
                                                         <div className="flex justify-between items-start gap-2">
-                                                            <p className="font-medium text-[#0F172A] text-sm leading-snug">{task.title}</p>
+                                                            <p className="font-medium text-[var(--ink)] text-sm leading-snug">{task.title}</p>
                                                             <DropdownMenu>
-                                                                <DropdownMenuTrigger className="text-[#94A3B8] hover:text-[#0F172A]">
+                                                                <DropdownMenuTrigger className="text-[var(--ink-muted)] hover:text-[var(--ink)]">
                                                                     <MoreHorizontal size={14} />
                                                                 </DropdownMenuTrigger>
                                                                 <DropdownMenuContent align="end">
@@ -159,7 +159,7 @@ export default function EmployeeProjectBoard() {
                                             })}
                                         </AnimatePresence>
 
-                                        <button className="w-full py-2 flex items-center justify-center gap-2 text-sm text-[#94A3B8] hover:text-[#0A3B2A] hover:bg-[#0A3B2A]/5 rounded-xl border border-dashed border-[#E2E8F0] hover:border-[#0A3B2A]/30 transition-all">
+                                        <button className="w-full py-2 flex items-center justify-center gap-2 text-sm text-[var(--ink-muted)] hover:text-[#0075de] hover:bg-[#0075de]/5 rounded-[8px] border border-dashed border-[var(--hairline)] hover:border-[#0075de]/40 transition-all">
                                             <Plus size={14} /> Add Task
                                         </button>
                                     </div>

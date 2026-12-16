@@ -15,10 +15,10 @@ interface GlassCardProps extends Omit<HTMLMotionProps<'div'>, 'children'> {
 }
 
 const variantClasses: Record<GlassVariant, string> = {
-    default: 'glass-panel',
-    solid: 'glass-panel-solid',
-    strip: 'glass-strip',
-    hover: 'glass-panel-hover',
+    default: 'notion-card',
+    solid: 'notion-card-elevated',
+    strip: 'notion-card',
+    hover: 'notion-card-elevated',
 }
 
 const paddingClasses = {
@@ -29,24 +29,6 @@ const paddingClasses = {
     xl: 'p-10',
 }
 
-/**
- * GlassCard - Warm & Airy Design System
- * 
- * A reusable glassmorphism card component with warm orange glow shadows.
- * 
- * Variants:
- * - `default` - Standard frosted glass panel
- * - `solid` - More opaque for important content
- * - `strip` - Thinner glass for list items
- * - `hover` - Interactive with lift animation
- * 
- * @example
- * ```tsx
- * <GlassCard variant="solid" padding="lg">
- *   <h2>Welcome back!</h2>
- * </GlassCard>
- * ```
- */
 export function GlassCard({
     children,
     variant = 'default',
@@ -57,13 +39,8 @@ export function GlassCard({
 }: GlassCardProps) {
     return (
         <motion.div
-            whileHover={interactive ? { y: -4, scale: 1.01 } : undefined}
-            whileTap={interactive ? { scale: 0.99 } : undefined}
-            transition={{
-                type: 'spring',
-                stiffness: 400,
-                damping: 25,
-            }}
+            whileHover={interactive ? { y: -2 } : undefined}
+            transition={{ duration: 0.15 }}
             className={cn(
                 variantClasses[variant],
                 paddingClasses[padding],
@@ -77,13 +54,9 @@ export function GlassCard({
     )
 }
 
-/**
- * GlassStrip - For list items and candidate rows
- */
 export function GlassStrip({
     children,
     className,
-    expanded = false,
     ...motionProps
 }: {
     children: ReactNode
@@ -93,13 +66,10 @@ export function GlassStrip({
     return (
         <motion.div
             layout
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-            className={cn(
-                expanded ? 'candidate-row-expanded' : 'candidate-row',
-                className
-            )}
+            transition={{ duration: 0.2 }}
+            className={cn('notion-card p-4', className)}
             {...motionProps}
         >
             {children}
@@ -107,9 +77,6 @@ export function GlassStrip({
     )
 }
 
-/**
- * SoftStatCard - Large stat display with thin typography
- */
 export function SoftStatCard({
     icon,
     value,
@@ -125,21 +92,21 @@ export function SoftStatCard({
 }) {
     return (
         <GlassCard
-            variant="default"
+            variant="solid"
             padding="lg"
             interactive={!!onClick}
             onClick={onClick}
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-3"
         >
-            <div className="soft-stat-icon">
+            <div className="w-10 h-10 rounded-[8px] bg-[var(--bg-canvas-soft)] border border-[var(--hairline)] flex items-center justify-center text-[#0075de]">
                 {icon}
             </div>
             <div>
-                <div className="soft-stat-number">{value}</div>
-                <div className="soft-stat-label">{label}</div>
+                <div className="text-2xl font-bold text-[var(--ink)]">{value}</div>
+                <div className="text-sm text-[var(--ink-muted)]">{label}</div>
             </div>
             {trend && (
-                <span className="text-xs font-medium text-accent-orange">
+                <span className="text-xs font-medium text-[#0075de]">
                     {trend}
                 </span>
             )}

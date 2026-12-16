@@ -1,25 +1,21 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import {
-    Users, TrendingUp, Calendar, ArrowRight,
-    GraduationCap, Video, UserCheck, AlertCircle, FileText,
+    Users, Calendar, ArrowRight, Video, FileText,
     Megaphone, CheckCircle, FolderKanban, Briefcase, Zap,
-    Clock, Plus, Filter, MoreHorizontal
+    Clock, MoreHorizontal
 } from 'lucide-react'
-import { format, subDays, isAfter, startOfMonth } from 'date-fns'
+import { format, isAfter, startOfMonth } from 'date-fns'
 import { ApprovalActions } from './leave/approval-actions'
 import { useHems } from '@/context/HemsContext'
-// New Premium Components
 import { PageHero } from "@/components/layout/PageHero"
 import { KpiCard } from '@/components/dashboard/widgets/KpiCard'
 import { FunnelChart } from '@/components/dashboard/widgets/FunnelChart'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 import type { Employee } from '@/types/hems'
 
 interface DashboardClientProps {
@@ -45,22 +41,22 @@ const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
         opacity: 1,
-        transition: { staggerChildren: 0.08, delayChildren: 0.05 }
+        transition: { staggerChildren: 0.05 }
     }
 }
 
 const itemVariants = {
-    hidden: { opacity: 0, y: 12 },
+    hidden: { opacity: 0, y: 8 },
     visible: {
         opacity: 1,
         y: 0,
-        transition: { type: 'spring' as const, stiffness: 400, damping: 25 }
+        transition: { duration: 0.25 }
     }
 }
 
-// Updated Avatar Colors to Green/Earth Tones palette
+// Notion sticker palette for avatar initials
 const avatarColors = [
-    '#002417', '#047857', '#0f766e', '#1e40af', '#b45309', '#be123c'
+    '#0075de', '#2a9d99', '#dd5b00', '#391c57', '#523410', '#1aae39'
 ]
 
 export default function DashboardClient({
@@ -69,10 +65,8 @@ export default function DashboardClient({
     applicationsData,
     pendingLeaveRequests,
 }: DashboardClientProps) {
-    const router = useRouter()
     const { announcements, projects, currentUser } = useHems()
 
-    // Memoized Derived Data
     const funnelCounts = useMemo(() => ({
         applied: applicationsData.length,
         screening: applicationsData.filter(a => a.status === 'screening' || a.status === 'TEST_PENDING').length,
@@ -107,7 +101,7 @@ export default function DashboardClient({
 
     const pendingOffer = useMemo(() => applicationsData.find(a => a.status === 'offer'), [applicationsData])
     const activeProjectsCount = useMemo(() => projects.filter(p => p.status === 'ACTIVE').length, [projects])
-    const openPositions = 12; // Placeholder
+    const openPositions = 12
 
     const stats = useMemo(() => ({
         totalEmployees: teamMembers,
@@ -116,195 +110,203 @@ export default function DashboardClient({
         pendingActions: pendingLeaveRequests.length + (pendingOffer ? 1 : 0)
     }), [teamMembers, activeProjectsCount, pendingLeaveRequests.length, pendingOffer])
 
-    const userName = currentUser?.name?.split(' ')[0] || 'Admin';
-
-    // ...
+    const hour = new Date().getHours()
+    const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+    const firstName = currentUser?.name?.split(' ')[0] || 'there'
 
     return (
         <PageContainer>
             <motion.div
-                className="space-y-8 pb-10"
+                className="space-y-7 pb-8"
                 variants={containerVariants}
                 initial="hidden"
                 animate="visible"
             >
-                {/* ═══════════════════════════════════════════════════════════
-                1. HERO SECTION - Dark Forest Green Theme
-            ═══════════════════════════════════════════════════════════ */}
+                {/* Signature Deep Indigo Notion Night Hero Band */}
                 <PageHero
-                    title={`Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}`}
-                    subtitle="Here's your command center overview for today."
+                    variant="night"
+                    eyebrow={`Workspace · ${firstName}`}
+                    title={greeting}
+                    subtitle="Here's your calm command center overview for today."
+                    action={
+                        <div className="flex items-center gap-2.5">
+                            <Button asChild variant="secondary" size="sm" className="bg-white text-[#191918] border-none hover:bg-white/90">
+                                <Link href="/dashboard/projects">View Projects</Link>
+                            </Button>
+                            <Button asChild variant="pill" size="sm">
+                                <Link href="/dashboard/hiring">Open Hiring</Link>
+                            </Button>
+                        </div>
+                    }
                 />
 
-                {/* ═══════════════════════════════════════════════════════════
-                2. KPI CARDS - Unified Green Theme
-            ═══════════════════════════════════════════════════════════ */}
-                <motion.div
-                    variants={containerVariants}
-                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-                >
-                    <Link href="/dashboard/team" className="block outline-none focus:ring-2 focus:ring-green-500 rounded-3xl">
+                {/* 4 KPI Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <Link href="/dashboard/team" className="block outline-none focus-visible:ring-2 focus-visible:ring-[#0075de] rounded-[12px]">
                         <KpiCard
                             title="Total Employees"
                             value={stats.totalEmployees}
-                            icon={<Users size={20} />}
+                            icon={<Users size={18} />}
+                            color="sky"
                             trend={newEmployeesThisMonth > 0 ? `+${newEmployeesThisMonth}%` : "+2.4%"}
+                            trendDirection="up"
+                            delay={0.05}
+                        />
+                    </Link>
+
+                    <Link href="/dashboard/projects" className="block outline-none focus-visible:ring-2 focus-visible:ring-[#0075de] rounded-[12px]">
+                        <KpiCard
+                            title="Active Projects"
+                            value={stats.activeProjects}
+                            icon={<FolderKanban size={18} />}
+                            color="teal"
+                            trend="+12%"
                             trendDirection="up"
                             delay={0.1}
                         />
                     </Link>
 
-                    <Link href="/dashboard/projects" className="block outline-none focus:ring-2 focus:ring-green-500 rounded-3xl">
+                    <Link href="/dashboard/leave" className="block outline-none focus-visible:ring-2 focus-visible:ring-[#0075de] rounded-[12px]">
                         <KpiCard
-                            title="Active Projects"
-                            value={stats.activeProjects}
-                            icon={<FolderKanban size={20} />}
-                            trend="+12%"
+                            title="Pending Leaves"
+                            value={pendingLeaveRequests.length}
+                            icon={<Calendar size={18} />}
+                            color="orange"
+                            trend={pendingLeaveRequests.length > 2 ? "+4" : "-1"}
+                            trendDirection={pendingLeaveRequests.length > 2 ? "up" : "down"}
+                            delay={0.15}
+                        />
+                    </Link>
+
+                    <Link href="/dashboard/hiring" className="block outline-none focus-visible:ring-2 focus-visible:ring-[#0075de] rounded-[12px]">
+                        <KpiCard
+                            title="Open Positions"
+                            value={stats.openRoles}
+                            icon={<Briefcase size={18} />}
+                            color="purple"
+                            trend="+3"
                             trendDirection="up"
                             delay={0.2}
                         />
                     </Link>
+                </div>
 
-                    <Link href="/dashboard/leave" className="block outline-none focus:ring-2 focus:ring-green-500 rounded-3xl">
-                        <KpiCard
-                            title="Pending Leaves"
-                            value={pendingLeaveRequests.length}
-                            icon={<Calendar size={20} />}
-                            trend={pendingLeaveRequests.length > 2 ? "+4" : "-1"}
-                            trendDirection={pendingLeaveRequests.length > 2 ? "up" : "down"}
-                            delay={0.3}
-                        />
-                    </Link>
-
-                    <Link href="/dashboard/hiring" className="block outline-none focus:ring-2 focus:ring-green-500 rounded-3xl">
-                        <KpiCard
-                            title="Open Positions"
-                            value={stats.openRoles}
-                            icon={<Briefcase size={20} />}
-                            trend="+3"
-                            trendDirection="up"
-                            delay={0.4}
-                        />
-                    </Link>
-                </motion.div>
-
-                {/* ═══════════════════════════════════════════════════════════
-                3. MAIN CONTENT GRID - Green Theme Styled
-            ═══════════════════════════════════════════════════════════ */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
+                {/* Main Content Grid */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     {/* Left Column (2/3 width) */}
-                    <div className="lg:col-span-2 space-y-8">
-
-                        {/* Hiring Funnel Chart (Green Colors) */}
+                    <div className="lg:col-span-2 space-y-6">
                         <motion.div variants={itemVariants}>
                             <FunnelChart data={hiringFunnelData} />
                         </motion.div>
 
-                        {/* Interview Candidates List - Green Accents */}
                         <motion.div variants={itemVariants}>
-                            <div className="rounded-3xl bg-white p-8 shadow-[0_8px_30px_rgba(10,59,42,0.06),0_4px_12px_rgba(0,0,0,0.03)] border-none hover:shadow-[0_12px_40px_rgba(10,59,42,0.1),0_4px_16px_rgba(0,0,0,0.05)] transition-all duration-300">
-                                <div className="flex items-center justify-between mb-6">
+                            <div className="notion-card-elevated p-6">
+                                <div className="flex items-center justify-between mb-5">
                                     <div>
-                                        <h3 className="text-lg font-bold text-[#0a3b2a] flex items-center gap-2">
-                                            <Video size={18} className="text-[#002417]" />
+                                        <h3 className="text-[18px] font-bold tracking-title text-[var(--ink)] flex items-center gap-2">
+                                            <Video size={17} className="text-[#0075de]" />
                                             Interview Candidates
                                         </h3>
-                                        <p className="text-sm text-slate-500">Upcoming interviews this week</p>
+                                        <p className="text-sm text-[var(--ink-muted)]">Upcoming interviews this week</p>
                                     </div>
-                                    <Button variant="ghost" size="sm" className="text-[#002417] hover:text-[#0a3b2a] hover:bg-green-50">
-                                        View Schedule <ArrowRight size={14} className="ml-1" />
+                                    <Button asChild variant="utility" size="sm">
+                                        <Link href="/dashboard/hiring">
+                                            View schedule <ArrowRight size={13} />
+                                        </Link>
                                     </Button>
                                 </div>
 
                                 {interviewCandidates.length > 0 ? (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        {interviewCandidates.map((candidate, i) => (
-                                            <div key={candidate.id} className="flex items-center gap-4 p-4 rounded-2xl bg-[#f8faf6] border-none transition-all hover:bg-white hover:shadow-sm hover:border-green-200 cursor-pointer group">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                                        {interviewCandidates.map((candidate) => (
+                                            <div
+                                                key={candidate.id}
+                                                className="flex items-center gap-3.5 p-3.5 rounded-[10px] bg-[var(--bg-canvas-soft)] border border-[var(--hairline)] hover:bg-[var(--bg-surface)] hover:shadow-notion-1 transition-all cursor-pointer group"
+                                            >
                                                 <div
-                                                    className="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold text-lg shadow-sm group-hover:scale-105 transition-transform"
+                                                    className="w-10 h-10 rounded-[8px] flex items-center justify-center text-white font-semibold text-sm shrink-0"
                                                     style={{ background: candidate.color }}
                                                 >
                                                     {candidate.initials}
                                                 </div>
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="font-bold text-[#0a3b2a] truncate">{candidate.name}</p>
-                                                    <p className="text-xs text-slate-500 font-medium truncate">{candidate.role}</p>
-                                                    <div className="mt-1.5 flex items-center gap-2">
-                                                        <span className="inline-flex items-center rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-slate-600 border-none">
+                                                    <p className="font-semibold text-sm text-[var(--ink)] truncate">{candidate.name}</p>
+                                                    <p className="text-xs text-[var(--ink-muted)] truncate">{candidate.role}</p>
+                                                    <div className="mt-1.5 flex items-center gap-1.5">
+                                                        <span className="inline-flex items-center rounded-full bg-[var(--bg-surface)] border border-[var(--hairline)] px-2 py-0.5 text-[10px] font-medium text-[var(--ink-muted)]">
                                                             <Clock size={10} className="mr-1" /> 2:00 PM
                                                         </span>
-                                                        <span className="inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-medium text-green-800">
+                                                        <span className="inline-flex items-center rounded-full bg-[#0075de]/10 px-2 py-0.5 text-[10px] font-semibold text-[#0075de]">
                                                             Technical
                                                         </span>
                                                     </div>
                                                 </div>
-                                                <Button size="icon" variant="ghost" className="rounded-full text-green-700/50 hover:text-green-800 hover:bg-green-100">
-                                                    <MoreHorizontal size={18} />
+                                                <Button size="icon" variant="ghost" className="h-8 w-8 text-[var(--ink-faint)]">
+                                                    <MoreHorizontal size={16} />
                                                 </Button>
                                             </div>
                                         ))}
                                     </div>
                                 ) : (
-                                    <div className="text-center py-12 bg-green-50/30 rounded-2xl border border-dashed border-green-200">
-                                        <Video className="w-12 h-12 text-green-300 mx-auto mb-3" />
-                                        <p className="text-slate-500 font-medium">No candidates in interview stage</p>
-                                        <Button variant="link" className="text-[#002417] mt-2">Schedule Interview</Button>
+                                    <div className="text-center py-10 bg-[var(--bg-canvas-soft)] rounded-[12px] border border-dashed border-[var(--hairline)]">
+                                        <Video className="w-9 h-9 text-[var(--ink-faint)] mx-auto mb-2.5" />
+                                        <p className="text-sm text-[var(--ink-muted)] font-medium">No candidates in interview stage</p>
+                                        <Button asChild variant="link" size="sm" className="mt-1">
+                                            <Link href="/dashboard/hiring">Review hiring pipeline</Link>
+                                        </Button>
                                     </div>
                                 )}
                             </div>
                         </motion.div>
-
                     </div>
 
                     {/* Right Column (1/3 width) */}
-                    <div className="space-y-8">
-
-                        {/* Pending Actions List - Green/Amber Theme */}
+                    <div className="space-y-6">
                         <motion.div variants={itemVariants}>
-                            <div className="rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgba(10,59,42,0.06),0_4px_12px_rgba(0,0,0,0.03)] border-none hover:shadow-[0_12px_40px_rgba(10,59,42,0.1),0_4px_16px_rgba(0,0,0,0.05)] transition-all duration-300 h-full">
-                                <h3 className="text-lg font-bold text-[#0a3b2a] flex items-center gap-2 mb-6">
-                                    <Zap size={18} className="text-teal-800" />
+                            <div className="notion-card-elevated p-6">
+                                <h3 className="text-[18px] font-bold tracking-title text-[var(--ink)] flex items-center gap-2 mb-5">
+                                    <Zap size={17} className="text-[#dd5b00]" />
                                     Action Center
                                 </h3>
 
-                                <div className="space-y-4">
-                                    {/* Real Pending Offer */}
+                                <div className="space-y-3">
                                     {pendingOffer && (
-                                        <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-50 to-emerald-50 p-4 border border-amber-100 transition-all hover:shadow-sm">
+                                        <div className="rounded-[10px] bg-[var(--bg-canvas-soft)] p-4 border border-[var(--hairline)]">
                                             <div className="flex items-start gap-3">
-                                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-teal-900 shadow-sm ring-1 ring-amber-100">
-                                                    <FileText size={20} />
+                                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[var(--bg-surface)] border border-[var(--hairline)] text-[#0075de]">
+                                                    <FileText size={16} />
                                                 </div>
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="text-sm font-semibold text-[#0a3b2a]">Sign Offer: {pendingOffer.candidate_name}</p>
-                                                    <p className="text-xs text-slate-500 mt-0.5">Expires in 2 days</p>
+                                                    <p className="text-sm font-semibold text-[var(--ink)]">Sign Offer: {pendingOffer.candidate_name}</p>
+                                                    <p className="text-xs text-[var(--ink-muted)] mt-0.5">Expires in 2 days</p>
                                                 </div>
                                             </div>
                                             <div className="mt-3 flex gap-2">
-                                                <Button size="sm" className="w-full bg-[#0a3b2a] hover:bg-[#002115] text-white shadow-none h-8 text-xs rounded-lg">
+                                                <Button size="sm" variant="pill" className="w-full h-8 text-xs">
                                                     Review
                                                 </Button>
-                                                <Button size="sm" variant="outline" className="w-full bg-white border-[#0a3b2a] text-[#0a3b2a] hover:bg-green-50 h-8 text-xs rounded-lg">
+                                                <Button size="sm" variant="utility" className="w-full h-8 text-xs">
                                                     Remind
                                                 </Button>
                                             </div>
                                         </div>
                                     )}
 
-                                    {/* Real Leave Requests */}
                                     {pendingLeaveRequests.length > 0 ? (
-                                        pendingLeaveRequests.slice(0, 3).map((request: any) => (
-                                            <div key={request.id} className="group relative flex items-center gap-3 p-3 rounded-2xl bg-[#f8faf6] border-none hover:bg-white hover:shadow-sm hover:border-green-200 transition-all">
-                                                <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-xs font-bold text-green-800 shrink-0">
+                                        pendingLeaveRequests.slice(0, 4).map((request: any) => (
+                                            <div
+                                                key={request.id}
+                                                className="flex items-center gap-3 p-3 rounded-[10px] bg-[var(--bg-canvas-soft)] border border-[var(--hairline)] hover:bg-[var(--bg-surface)] transition-colors"
+                                            >
+                                                <div className="h-9 w-9 rounded-full bg-[#0075de]/10 text-[#0075de] flex items-center justify-center text-xs font-bold shrink-0">
                                                     {(request.profile?.full_name || 'U').charAt(0)}
                                                 </div>
                                                 <div className="flex-1 min-w-0">
-                                                    <p className="text-sm font-semibold text-[#0a3b2a] truncate">
+                                                    <p className="text-sm font-semibold text-[var(--ink)] truncate">
                                                         {request.profile?.full_name}
                                                     </p>
-                                                    <p className="text-xs text-slate-500 truncate">
-                                                        Requested {request.type.toLowerCase()} • {format(new Date(request.start_date), 'MMM d')}
+                                                    <p className="text-xs text-[var(--ink-muted)] truncate">
+                                                        {request.type} • {format(new Date(request.start_date), 'MMM d')}
                                                     </p>
                                                 </div>
                                                 <div className="flex shrink-0">
@@ -314,53 +316,50 @@ export default function DashboardClient({
                                         ))
                                     ) : !pendingOffer ? (
                                         <div className="text-center py-8">
-                                            <CheckCircle className="w-10 h-10 text-emerald-400 mx-auto mb-2 opacity-50" />
-                                            <p className="text-sm text-slate-400">All caught up!</p>
+                                            <CheckCircle className="w-8 h-8 text-[#1aae39] mx-auto mb-2 opacity-70" />
+                                            <p className="text-sm text-[var(--ink-muted)]">All caught up!</p>
                                         </div>
                                     ) : null}
                                 </div>
                             </div>
                         </motion.div>
 
-                        {/* Recent Announcements - Green Theme */}
                         <motion.div variants={itemVariants}>
-                            <div className="rounded-3xl bg-gradient-to-br from-[#002417] via-[#0a3b2a] to-[#0a3b2a] p-6 shadow-xl shadow-green-900/20 text-white relative overflow-hidden">
-                                {/* Decorative circles */}
-                                <div className="absolute -top-12 -right-12 w-32 h-32 bg-white/5 rounded-full blur-2xl pointer-events-none" />
-                                <div className="absolute -bottom-12 -left-12 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-
-                                <div className="flex items-center justify-between mb-4 relative z-10">
-                                    <h3 className="text-lg font-bold flex items-center gap-2">
-                                        <Megaphone size={18} className="text-emerald-300" />
+                            <div className="notion-card-elevated p-6">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h3 className="text-[18px] font-bold tracking-title text-[var(--ink)] flex items-center gap-2">
+                                        <Megaphone size={17} className="text-[#ff64c8]" />
                                         Announcements
                                     </h3>
-                                    <Link href="/dashboard/announcements" className="text-xs text-emerald-200 hover:text-white transition-colors">
+                                    <Link href="/dashboard/announcements" className="text-xs font-medium text-[#0075de] hover:underline">
                                         View all
                                     </Link>
                                 </div>
 
-                                <div className="space-y-3 relative z-10">
-                                    {announcements.slice(0, 2).map((announcement) => (
-                                        <div key={announcement.id} className="p-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/5 hover:bg-white/15 transition-colors cursor-pointer">
-                                            <div className="flex justify-between items-start mb-1">
-                                                <span className="text-[10px] font-bold bg-emerald-500/20 text-emerald-100 px-1.5 py-0.5 rounded uppercase tracking-wide border-none">
+                                <div className="space-y-3">
+                                    {announcements.slice(0, 3).map((announcement) => (
+                                        <div
+                                            key={announcement.id}
+                                            className="p-3.5 rounded-[10px] bg-[var(--bg-canvas-soft)] border border-[var(--hairline)] hover:bg-[var(--bg-surface-hover)] transition-colors"
+                                        >
+                                            <div className="flex justify-between items-center mb-1">
+                                                <span className="text-[10px] font-semibold bg-[var(--bg-surface)] border border-[var(--hairline)] text-[#0075de] px-2 py-0.5 rounded-full uppercase tracking-wide">
                                                     {announcement.priority}
                                                 </span>
-                                                <span className="text-[10px] text-emerald-200/70">
+                                                <span className="text-[11px] text-[var(--ink-faint)]">
                                                     {format(new Date(announcement.date), 'MMM d')}
                                                 </span>
                                             </div>
-                                            <h4 className="font-semibold text-sm line-clamp-1 text-white">{announcement.title}</h4>
-                                            <p className="text-xs text-emerald-100/70 line-clamp-2 mt-0.5">{announcement.content}</p>
+                                            <h4 className="font-semibold text-sm line-clamp-1 text-[var(--ink)]">{announcement.title}</h4>
+                                            <p className="text-xs text-[var(--ink-muted)] line-clamp-2 mt-0.5">{announcement.content}</p>
                                         </div>
                                     ))}
                                     {announcements.length === 0 && (
-                                        <p className="text-sm text-emerald-200/50 text-center py-4">No new announcements</p>
+                                        <p className="text-sm text-[var(--ink-faint)] text-center py-6">No new announcements</p>
                                     )}
                                 </div>
                             </div>
                         </motion.div>
-
                     </div>
                 </div>
             </motion.div>

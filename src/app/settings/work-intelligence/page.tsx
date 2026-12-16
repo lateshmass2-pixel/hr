@@ -71,10 +71,10 @@ export default async function WorkIntelligenceSettingsPage() {
     return (
         <div className="p-6 max-w-4xl mx-auto space-y-6">
             <div>
-                <h1 className="text-2xl font-bold text-[#0a3b2a] flex items-center gap-2">
-                    <Settings2 className="h-6 w-6" /> Work Intelligence Settings
+                <h1 className="text-2xl font-bold text-[var(--ink)] flex items-center gap-2">
+                    <Settings2 className="h-6 w-6 text-[#0075de]" /> Work Intelligence Settings
                 </h1>
-                <p className="text-sm text-[#14532d]/70">
+                <p className="text-sm text-[var(--ink-muted)]">
                     Organization-level configuration for evidence collection, anomaly rules and
                     AI analysis. Historical evidence is append-only and can never be edited
                     here — by design.
@@ -82,7 +82,7 @@ export default async function WorkIntelligenceSettingsPage() {
             </div>
 
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] mb-3">Anomaly Thresholds</h2>
+                <h2 className="text-lg font-semibold text-[var(--ink)] mb-3">Anomaly Thresholds</h2>
                 {!settings ? (
                     <p className="text-sm text-slate-500">
                         No settings row yet — defaults are in effect. A row is created on
@@ -115,7 +115,7 @@ export default async function WorkIntelligenceSettingsPage() {
             </Card>
 
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] mb-3">Feature Readiness</h2>
+                <h2 className="text-lg font-semibold text-[var(--ink)] mb-3">Feature Readiness</h2>
                 <ul className="space-y-2 text-sm">
                     {featureStates.map((f) => (
                         <li key={f.name} className="flex items-center justify-between gap-3">
@@ -137,7 +137,7 @@ export default async function WorkIntelligenceSettingsPage() {
             </Card>
 
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] mb-3">Evidence Sources</h2>
+                <h2 className="text-lg font-semibold text-[var(--ink)] mb-3">Evidence Sources</h2>
                 <ul className="flex flex-wrap gap-2 text-sm">
                     {Object.entries({ github: true, tasks: true, ci: true, reviews: true, ...enabledSources }).map(([k, v]) => (
                         <li key={k}>
@@ -153,7 +153,7 @@ export default async function WorkIntelligenceSettingsPage() {
             </Card>
 
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] mb-2">Related</h2>
+                <h2 className="text-lg font-semibold text-[var(--ink)] mb-2">Related</h2>
                 <ul className="space-y-1 text-sm">
                     <li>
                         <Link href="/settings/integrations/github" className="text-blue-700 hover:underline">

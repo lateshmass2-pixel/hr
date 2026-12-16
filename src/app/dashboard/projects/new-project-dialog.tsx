@@ -32,7 +32,7 @@ const initialState: ActionState = {
 function SubmitButton() {
     const { pending } = useFormStatus()
     return (
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} variant="pill">
             {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Create Project"}
         </Button>
     )
@@ -51,8 +51,8 @@ export function NewProjectDialog() {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button className="bg-[#14532d] hover:bg-[#166534] text-white">
-                    <Plus className="mr-2 h-4 w-4" /> New Project
+                <Button variant="pill">
+                    <Plus className="h-4 w-4" /> New Project
                 </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">

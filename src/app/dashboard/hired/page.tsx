@@ -1,6 +1,9 @@
 import { createClient } from "@/lib/supabase/server"
 import { Badge } from "@/components/ui/badge"
-import { Download, Mail, Briefcase, Calendar, Users, Sparkles, CheckCircle2 } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { PageContainer } from "@/components/layout/PageContainer"
+import { PageHero } from "@/components/layout/PageHero"
+import { Download, Mail, Briefcase, Calendar, CheckCircle2 } from "lucide-react"
 import { format } from "date-fns"
 
 export const dynamic = 'force-dynamic'
@@ -19,108 +22,90 @@ export default async function HiredPage() {
     const hiredEmployees = await getHiredCandidates()
 
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0A3B2A] to-[#064e3b] flex items-center justify-center shadow-lg">
-                        <CheckCircle2 className="w-7 h-7 text-white" />
-                    </div>
-                    <div>
-                        <h2 className="text-2xl font-bold text-[#0F172A] tracking-tight">Onboarded Employees</h2>
-                        <p className="text-sm text-[#475569] mt-1">
-                            {hiredEmployees.length} employees successfully hired
-                        </p>
-                    </div>
-                </div>
-                <div className="flex items-center gap-3">
-
-                    <button className="flex items-center gap-2 px-4 py-2 bg-white border border-[#E2E8F0] text-[#475569] hover:bg-[#FAFCF8] hover:border-[#d9d5d0] rounded-full font-medium text-sm transition-colors shadow-sm">
+        <PageContainer>
+            <PageHero
+                eyebrow="Workspace"
+                title="Onboarded Employees"
+                subtitle={`${hiredEmployees.length} employees successfully hired`}
+                action={
+                    <Button variant="utility" size="sm">
                         <Download className="h-4 w-4" />
                         Export CSV
-                    </button>
-                </div>
-            </div>
+                    </Button>
+                }
+            />
 
-            {/* Table */}
-            <div className="bg-white border border-[#E2E8F0] rounded-3xl shadow-md overflow-hidden">
+            <div className="notion-card overflow-hidden">
                 {hiredEmployees.length === 0 ? (
-                    <div className="p-12 text-center">
-                        <CheckCircle2 className="h-12 w-12 text-[#94A3B8] mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-[#0F172A] mb-2">No hired employees yet</h3>
-                        <p className="text-[#475569]">Candidates who accept offers will appear here.</p>
+                    <div className="p-14 text-center">
+                        <CheckCircle2 className="h-10 w-10 text-[var(--ink-faint)] mx-auto mb-3" />
+                        <h3 className="text-base font-semibold text-[var(--ink)] mb-1">No hired employees yet</h3>
+                        <p className="text-sm text-[var(--ink-muted)]">Candidates who accept offers will appear here.</p>
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full">
-                            <thead className="bg-[#FAFCF8] border-b border-[#E2E8F0]">
+                        <table className="w-full text-sm">
+                            <thead className="bg-[var(--bg-canvas-soft)] border-b border-[var(--hairline)]">
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">
+                                    <th className="px-5 py-3 text-left text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px]">
                                         Employee
                                     </th>
-                                    <th className="px-6 py-3 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">
+                                    <th className="px-5 py-3 text-left text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px]">
                                         Role
                                     </th>
-                                    <th className="px-6 py-3 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">
+                                    <th className="px-5 py-3 text-left text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px]">
                                         Email
                                     </th>
-                                    <th className="px-6 py-3 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">
+                                    <th className="px-5 py-3 text-left text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px]">
                                         Hired Date
                                     </th>
-                                    <th className="px-6 py-3 text-left text-xs font-semibold text-[#475569] uppercase tracking-wider">
+                                    <th className="px-5 py-3 text-left text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px]">
                                         Status
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-[#E2E8F0]">
+                            <tbody className="divide-y divide-[var(--hairline)]">
                                 {hiredEmployees.map((employee) => {
                                     const initials = employee.candidate_name
                                         ? employee.candidate_name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()
                                         : '??'
 
                                     return (
-                                        <tr key={employee.id} className="hover:bg-[#FAFCF8] transition-colors">
-                                            {/* Employee Name + Avatar */}
-                                            <td className="px-6 py-4 whitespace-nowrap">
+                                        <tr key={employee.id} className="hover:bg-[var(--bg-surface-hover)] transition-colors">
+                                            <td className="px-5 py-3.5 whitespace-nowrap">
                                                 <div className="flex items-center gap-3">
-                                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0A3B2A] to-[#064e3b] text-white text-sm font-bold flex items-center justify-center ring-2 ring-white shadow-md">
+                                                    <div className="w-8 h-8 rounded-full bg-[#0075de] text-white text-xs font-bold flex items-center justify-center shrink-0">
                                                         {initials}
                                                     </div>
-                                                    <div>
-                                                        <div className="font-medium text-[#0F172A]">
-                                                            {employee.candidate_name || 'Unknown'}
-                                                        </div>
+                                                    <div className="font-medium text-[var(--ink)]">
+                                                        {employee.candidate_name || 'Unknown'}
                                                     </div>
                                                 </div>
                                             </td>
 
-                                            {/* Role */}
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <div className="flex items-center gap-2 text-sm text-[#475569]">
-                                                    <Briefcase className="h-4 w-4 text-[#94A3B8]" />
+                                            <td className="px-5 py-3.5 whitespace-nowrap">
+                                                <div className="flex items-center gap-2 text-[var(--ink-secondary)]">
+                                                    <Briefcase className="h-3.5 w-3.5 text-[var(--ink-faint)]" />
                                                     {employee.offer_role || 'Software Engineer'}
                                                 </div>
                                             </td>
 
-                                            {/* Email */}
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <div className="flex items-center gap-2 text-sm text-[#475569]">
-                                                    <Mail className="h-4 w-4 text-[#94A3B8]" />
+                                            <td className="px-5 py-3.5 whitespace-nowrap">
+                                                <div className="flex items-center gap-2 text-[var(--ink-secondary)]">
+                                                    <Mail className="h-3.5 w-3.5 text-[var(--ink-faint)]" />
                                                     {employee.candidate_email}
                                                 </div>
                                             </td>
 
-                                            {/* Hired Date */}
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <div className="flex items-center gap-2 text-sm text-[#475569]">
-                                                    <Calendar className="h-4 w-4 text-[#94A3B8]" />
+                                            <td className="px-5 py-3.5 whitespace-nowrap">
+                                                <div className="flex items-center gap-2 text-[var(--ink-secondary)]">
+                                                    <Calendar className="h-3.5 w-3.5 text-[var(--ink-faint)]" />
                                                     {format(new Date(employee.updated_at), 'MMM d, yyyy')}
                                                 </div>
                                             </td>
 
-                                            {/* Status */}
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 font-medium">
+                                            <td className="px-5 py-3.5 whitespace-nowrap">
+                                                <Badge variant="outline" className="bg-[#1aae39]/10 text-[#1aae39] border-[#1aae39]/25">
                                                     Active
                                                 </Badge>
                                             </td>
@@ -132,6 +117,6 @@ export default async function HiredPage() {
                     </div>
                 )}
             </div>
-        </div>
+        </PageContainer>
     )
 }

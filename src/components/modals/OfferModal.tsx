@@ -69,7 +69,7 @@ export default function OfferModal({ isOpen, onClose, candidateName, candidateRo
                     particleCount: 150,
                     spread: 70,
                     origin: { y: 0.6 },
-                    colors: ['#0A3B2A', '#FB923C', '#FDBA74', '#FED7AA', '#FFEDD5']
+                    colors: ['#0075de', '#62aef0', '#d6b6f6', '#ff64c8', '#2a9d99']
                 })
             }).catch(() => {
                 // Confetti not available, continue silently

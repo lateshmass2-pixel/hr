@@ -10,6 +10,7 @@ export function GenerateReviewButton({ employeeId, employeeName }: { employeeId:
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const router = useRouter()
+
     async function handleGenerate() {
         if (!confirm(`Generate AI performance review for ${employeeName}?\n\nThis will analyze their tasks and work logs from the last 30 days.`)) {
             return
@@ -21,7 +22,6 @@ export function GenerateReviewButton({ employeeId, employeeName }: { employeeId:
         const result = await generatePerformanceReview(employeeId)
 
         if (result.success) {
-            // Page will auto-refresh due to revalidatePath
             router.refresh()
         } else {
             setError(result.message)
@@ -31,25 +31,21 @@ export function GenerateReviewButton({ employeeId, employeeName }: { employeeId:
 
     return (
         <div className="space-y-2">
-            <Button
-                onClick={handleGenerate}
-                disabled={loading}
-                className="bg-gradient-to-r from-emerald-800 to-teal-800 hover:from-emerald-900 hover:to-red-600 text-white shadow-lg shadow-emerald-800/20"
-            >
+            <Button onClick={handleGenerate} disabled={loading} variant="pill" size="sm">
                 {loading ? (
                     <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                         Generating...
                     </>
                 ) : (
                     <>
-                        <Sparkles className="mr-2 h-4 w-4" />
+                        <Sparkles className="mr-1.5 h-3.5 w-3.5" />
                         Generate AI Review
                     </>
                 )}
             </Button>
             {error && (
-                <p className="text-xs text-teal-700">{error}</p>
+                <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
             )}
         </div>
     )

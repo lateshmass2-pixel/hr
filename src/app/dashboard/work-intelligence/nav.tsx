@@ -1,33 +1,41 @@
-import Link from 'next/link'
+'use client'
 
-// =============================================================================
-// Work Intelligence sub-navigation — shared across all WI pages.
-// Client-safe (no state): plain links styled to match the existing nav-link
-// look. Kept as a server component to avoid extra JS.
-// =============================================================================
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { cn } from '@/lib/utils'
 
 const ITEMS = [
     { href: '/dashboard/work-intelligence', label: 'Overview' },
     { href: '/dashboard/work-intelligence/daily', label: 'Daily Work' },
     { href: '/dashboard/work-intelligence/git-activity', label: 'Git Activity' },
     { href: '/dashboard/work-intelligence/timeline', label: 'Work Timeline' },
-    { href: '/dashboard/work-intelligence/authenticity', label: 'Work Authenticity' },
+    { href: '/dashboard/work-intelligence/authenticity', label: 'Authenticity' },
     { href: '/dashboard/work-intelligence/ai-automation', label: 'AI & Automation' },
     { href: '/dashboard/work-intelligence/anomalies', label: 'Anomalies' },
 ]
 
 export function WorkIntelligenceNav() {
+    const pathname = usePathname()
+
     return (
-        <nav className="flex flex-wrap gap-1 text-sm" aria-label="Work Intelligence sections">
-            {ITEMS.map((item) => (
-                <Link
-                    key={item.href}
-                    href={item.href}
-                    className="px-3 py-1.5 rounded-full text-[#14532d] hover:bg-[#14532d]/10 transition-colors"
-                >
-                    {item.label}
-                </Link>
-            ))}
+        <nav className="flex flex-wrap gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-surface)] p-1 text-xs" aria-label="Work Intelligence sections">
+            {ITEMS.map((item) => {
+                const active = pathname === item.href
+                return (
+                    <Link
+                        key={item.href}
+                        href={item.href}
+                        className={cn(
+                            'px-3 py-1.5 rounded-[5px] font-medium transition-colors',
+                            active
+                                ? 'bg-[#0075de] text-white'
+                                : 'text-[var(--ink-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--ink)]'
+                        )}
+                    >
+                        {item.label}
+                    </Link>
+                )
+            })}
         </nav>
     )
 }

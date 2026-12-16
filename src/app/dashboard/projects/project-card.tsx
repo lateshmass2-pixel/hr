@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Check, Clock, Flag, LayoutGrid, MoreVertical, Trash2, Eye, Hourglass, FolderKanban } from "lucide-react"
+import { Check, MoreVertical, Trash2, Eye, Hourglass, FolderKanban } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useHems } from "@/context/HemsContext"
 import {
@@ -11,17 +11,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { theme } from "@/lib/config/theme"
 
 interface ProjectCardProps {
     project: any
@@ -34,114 +24,102 @@ export function ProjectCard({ project, employees, users = [], onDelete }: Projec
     const { tasks } = useHems()
     const [isExpanded, setIsExpanded] = useState(false)
 
-    // Filter tasks for this project
     const projectTasks = tasks.filter(t => t.projectId === project.id)
     const completedTasks = projectTasks.filter(t => t.status === 'Done').length
     const totalTasks = projectTasks.length
     const calculateProgress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0
 
-    // Get project members - combine employees and users to include HR_ADMIN
     const allStaff = [...users, ...employees.filter(e => !users.some(u => u.id === e.id))]
     const members = allStaff.filter(e => project.memberIds?.includes(e.id))
-    // Get lead
     const lead = allStaff.find(e => e.id === project.teamLeadId)
-
-    // Green Theme Colors
-    const TEXT_PRIMARY = "text-[#14532d]"
-    const TEXT_SECONDARY = "text-[#15803d]"
-    const BG_PRIMARY = "bg-[#14532d]"
-    const BG_SECONDARY = "bg-[#bef264]" 
-    const BORDER_PRIMARY = "border-[#14532d]"
 
     return (
         <motion.div
             layout
             onClick={() => setIsExpanded(!isExpanded)}
             className={cn(
-                theme.card, 
-                "p-5 cursor-pointer overflow-hidden relative group hover:border-[#15803d]",
-                isExpanded ? "row-span-2 ring-2 ring-green-100 border-green-300" : ""
+                "notion-card-elevated p-5 cursor-pointer overflow-hidden relative group",
+                isExpanded ? "row-span-2 ring-2 ring-[#0075de]/25 border-[#0075de]" : ""
             )}
-            initial={{ borderRadius: 24 }}
+            initial={{ borderRadius: 12 }}
         >
             {/* Header Row */}
-            <div className="flex justify-between items-start mb-4">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-green-50 text-[#14532d] shadow-sm ring-1 ring-green-100">
-                        <FolderKanban size={20} strokeWidth={2} />
+            <div className="flex justify-between items-start mb-4 gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 flex items-center justify-center rounded-[8px] bg-[var(--bg-canvas-soft)] border border-[var(--hairline)] text-[#0075de] shrink-0">
+                        <FolderKanban size={18} strokeWidth={1.75} />
                     </div>
-                    <h3 className="font-bold text-lg text-[#14532d] tracking-tight">{project.title}</h3>
+                    <h3 className="font-semibold text-[16px] text-[var(--ink)] tracking-tight truncate">
+                        {project.title}
+                    </h3>
                 </div>
 
-                {isExpanded && (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <button className="p-1 hover:bg-green-50 rounded-full text-green-700" onClick={(e) => e.stopPropagation()}>
-                                <MoreVertical size={20} />
-                            </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-40 rounded-xl border-green-100">
-                            <Link href={`/dashboard/projects/${project.id}`}>
-                                <DropdownMenuItem className="cursor-pointer font-medium text-green-800 hover:bg-green-50 hover:text-green-900 focus:bg-green-50 focus:text-green-900">
-                                    <Eye size={16} className="mr-2" /> View Details
-                                </DropdownMenuItem>
-                            </Link>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <button
+                            className="p-1 hover:bg-[var(--bg-surface-hover)] rounded-[5px] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <MoreVertical size={17} />
+                        </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-40">
+                        <Link href={`/dashboard/projects/${project.id}`}>
+                            <DropdownMenuItem className="cursor-pointer font-medium">
+                                <Eye size={15} className="mr-2 text-[#0075de]" /> View Details
+                            </DropdownMenuItem>
+                        </Link>
+                        {onDelete && (
                             <DropdownMenuItem
-                                className="cursor-pointer text-red-600 font-medium focus:text-red-700 focus:bg-red-50"
+                                className="cursor-pointer text-red-600 dark:text-red-400 font-medium focus:bg-red-500/10"
                                 onClick={(e) => {
                                     e.stopPropagation()
-                                    if (onDelete) onDelete(project.id)
+                                    onDelete(project.id)
                                 }}
                             >
-                                <Trash2 size={16} className="mr-2" /> Delete
+                                <Trash2 size={15} className="mr-2" /> Delete
                             </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                )}
+                        )}
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
 
-            {/* Expanded Content: Task Tree */}
             <AnimatePresence mode="wait">
                 {isExpanded && (
                     <motion.div
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="mb-6"
+                        className="mb-5"
                     >
-                        <div className="flex items-center justify-between mb-4 border border-green-200 rounded-full px-4 py-2 bg-green-50/50">
+                        <div className="flex items-center justify-between mb-4 border border-[var(--hairline)] rounded-full px-3.5 py-1.5 bg-[var(--bg-canvas-soft)]">
                             <div className="flex items-center gap-2">
-                                <div className="w-5 h-5 rounded-full border border-green-600 flex items-center justify-center bg-white">
-                                    <Check size={12} className={TEXT_PRIMARY} strokeWidth={3} />
+                                <div className="w-4 h-4 rounded-full border border-[#0075de] flex items-center justify-center bg-[var(--bg-surface)]">
+                                    <Check size={10} className="text-[#0075de]" strokeWidth={3} />
                                 </div>
-                                <span className={`font-bold ${TEXT_PRIMARY}`}>{completedTasks} of {totalTasks}</span>
+                                <span className="text-xs font-semibold text-[var(--ink)]">{completedTasks} of {totalTasks}</span>
                             </div>
-                            <div className="flex items-center gap-3 flex-1 mx-4">
-                                <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div className="flex items-center gap-2.5 flex-1 mx-3">
+                                <div className="flex-1 h-1.5 bg-[var(--hairline)] rounded-full overflow-hidden">
                                     <div
-                                        className={`h-full ${BG_PRIMARY} rounded-full`}
+                                        className="h-full bg-[#0075de] rounded-full"
                                         style={{ width: `${calculateProgress}%` }}
                                     />
                                 </div>
-                                <span className={`font-bold ${TEXT_PRIMARY}`}>{calculateProgress}%</span>
+                                <span className="text-xs font-bold text-[var(--ink)] tabular-nums">{calculateProgress}%</span>
                             </div>
                         </div>
 
-                        {/* Task Tree */}
-                        <div className="space-y-4 pl-4 relative">
-                            {/* Vertical Line */}
-                            <div className="absolute left-[22px] top-2 bottom-4 w-[2px] bg-green-200" />
+                        <div className="space-y-3 pl-4 relative">
+                            <div className="absolute left-[21px] top-2 bottom-3 w-[1px] bg-[var(--hairline)]" />
 
                             {totalTasks === 0 ? (
-                                <p className="text-slate-400 text-sm italic pl-8">No tasks yet.</p>
+                                <p className="text-[var(--ink-faint)] text-xs italic pl-6">No tasks yet.</p>
                             ) : (
                                 projectTasks.slice(0, 5).map((task) => (
-                                    <div key={task.id} className="relative flex items-center gap-3">
-                                        {/* Branch Line */}
-                                        <div className="absolute left-[2px] top-1/2 w-4 h-[2px] bg-green-200 -translate-y-1/2" />
-
-                                        <div className="w-4 h-4 rounded-full border-2 border-green-600 bg-white z-10 ml-[10px]" />
-                                        <span className="font-medium text-[#14532d] text-sm">{task.title}</span>
+                                    <div key={task.id} className="relative flex items-center gap-2.5">
+                                        <div className="w-2.5 h-2.5 rounded-full border-2 border-[#0075de] bg-[var(--bg-surface)] z-10 ml-[1px]" />
+                                        <span className="font-medium text-[var(--ink-secondary)] text-xs truncate">{task.title}</span>
                                     </div>
                                 ))
                             )}
@@ -150,72 +128,63 @@ export function ProjectCard({ project, employees, users = [], onDelete }: Projec
                 )}
             </AnimatePresence>
 
-            {/* Collapsed Only: Simple Progress */}
             {!isExpanded && (
-                <div className="flex items-center gap-3 mb-6">
-                    <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div className="flex items-center gap-3 mb-5">
+                    <div className="flex-1 h-1.5 bg-[var(--bg-canvas-soft)] rounded-full overflow-hidden border border-[var(--hairline)]">
                         <div
-                            className="h-full bg-green-100 rounded-full relative"
-                            style={{ width: '100%' }} // Background track
-                        >
-                            {/* Actual Progress */}
-                            <div
-                                className={`h-full ${BG_PRIMARY} rounded-full`}
-                                style={{ width: `${calculateProgress}%` }}
-                            />
-                        </div>
+                            className="h-full bg-[#0075de] rounded-full"
+                            style={{ width: `${calculateProgress}%` }}
+                        />
                     </div>
-                    <span className={`font-bold text-lg ${TEXT_PRIMARY}`}>{calculateProgress}%</span>
+                    <span className="font-bold text-sm text-[var(--ink)] tabular-nums">{calculateProgress}%</span>
                 </div>
             )}
 
-            {/* Status & Avatars Footer */}
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <Hourglass size={18} className="text-[#15803d]" strokeWidth={2.5} />
-                    <span className="font-medium text-[#15803d] text-sm">
+            <div className="flex items-center justify-between pt-3 border-t border-[var(--hairline)]">
+                <div className="flex items-center gap-1.5">
+                    <Hourglass size={14} className="text-[var(--ink-muted)]" />
+                    <span className="font-medium text-[var(--ink-muted)] text-xs">
                         {totalTasks === completedTasks && totalTasks > 0 ? "Completed" : "In Progress"}
                     </span>
                 </div>
 
                 {isExpanded ? (
-                    <div className="flex gap-2 overflow-x-auto pb-1 max-w-[50%]">
+                    <div className="flex gap-1.5 overflow-x-auto max-w-[55%]">
                         {lead && (
-                            <div className="flex items-center gap-2 border border-green-100 rounded-full px-2 py-1 bg-[#f8faf6] shrink-0">
-                                <div className="w-5 h-5 rounded-full bg-[#14532d] text-white flex items-center justify-center text-[10px] font-bold">
+                            <div className="flex items-center gap-1.5 border border-[var(--hairline)] rounded-full px-2 py-0.5 bg-[var(--bg-canvas-soft)] shrink-0">
+                                <div className="w-4 h-4 rounded-full bg-[#0075de] text-white flex items-center justify-center text-[9px] font-bold">
                                     {(lead.full_name || lead.name || "?").charAt(0)}
                                 </div>
-                                <span className="text-xs font-medium truncate max-w-[60px] text-green-900">{lead.full_name || lead.name}</span>
+                                <span className="text-[11px] font-medium truncate max-w-[60px] text-[var(--ink)]">{lead.full_name || lead.name}</span>
                             </div>
                         )}
                         {members.slice(0, 2).map(m => (
-                            <div key={m.id} className="flex items-center gap-2 border border-green-100 rounded-full px-2 py-1 bg-white shrink-0">
-                                <div className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center text-[10px] text-green-800 font-bold">
+                            <div key={m.id} className="flex items-center gap-1.5 border border-[var(--hairline)] rounded-full px-2 py-0.5 bg-[var(--bg-surface)] shrink-0">
+                                <div className="w-4 h-4 rounded-full bg-[var(--bg-canvas-soft)] flex items-center justify-center text-[9px] text-[var(--ink)] font-bold">
                                     {(m.full_name || m.name || "?").charAt(0)}
                                 </div>
-                                <span className="text-xs font-medium truncate max-w-[60px] text-green-800">{m.full_name || m.name}</span>
+                                <span className="text-[11px] font-medium truncate max-w-[60px] text-[var(--ink-secondary)]">{m.full_name || m.name}</span>
                             </div>
                         ))}
                     </div>
                 ) : (
-                    <div className="flex -space-x-3">
-                        {/* Avatars */}
+                    <div className="flex -space-x-2">
                         {lead && (
-                            <div className="w-9 h-9 rounded-full border-2 border-white bg-[#14532d] text-white flex items-center justify-center text-xs font-bold z-30 shadow-sm">
+                            <div className="w-7 h-7 rounded-full border-2 border-[var(--bg-surface)] bg-[#0075de] text-white flex items-center justify-center text-[10px] font-bold z-30">
                                 {(lead.full_name || lead.name || "?").charAt(0)}
                             </div>
                         )}
                         {members.slice(0, 3).map((m, i) => (
                             <div key={m.id} className={cn(
-                                "w-9 h-9 rounded-full border-2 border-white flex items-center justify-center text-xs font-bold shadow-sm",
-                                i === 0 ? "bg-[#15803d] text-white z-20" : "bg-[#dcfce7] text-[#14532d] z-10"
+                                "w-7 h-7 rounded-full border-2 border-[var(--bg-surface)] flex items-center justify-center text-[10px] font-bold",
+                                i === 0 ? "bg-[#213183] text-white z-20" : "bg-[var(--bg-canvas-soft)] text-[var(--ink)] z-10"
                             )}>
                                 {(m.full_name || m.name || "?").charAt(0)}
                             </div>
                         ))}
                         {(members.length > 3) && (
-                            <div className="w-9 h-9 rounded-full border-2 border-white bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold z-0 shadow-sm">
-                                {members.length - 3}+
+                            <div className="w-7 h-7 rounded-full border-2 border-[var(--bg-surface)] bg-[var(--bg-canvas-soft)] text-[var(--ink-muted)] flex items-center justify-center text-[10px] font-bold z-0">
+                                +{members.length - 3}
                             </div>
                         )}
                     </div>

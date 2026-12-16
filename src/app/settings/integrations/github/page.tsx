@@ -244,11 +244,11 @@ export default function GitHubIntegrationsPage() {
     return (
         <div className="p-6 max-w-5xl mx-auto space-y-6">
             <div>
-                <h1 className="text-3xl font-bold text-[#0a3b2a] mb-2 flex items-center gap-3">
-                    <Github className="h-8 w-8" />
+                <h1 className="text-3xl font-bold text-[var(--ink)] mb-2 flex items-center gap-3">
+                    <Github className="h-8 w-8 text-[#0075de]" />
                     GitHub Integration
                 </h1>
-                <p className="text-[#14532d]/80">
+                <p className="text-[var(--ink-muted)]">
                     Connect GitHub accounts and repositories to collect verifiable work
                     evidence — commits, pull requests, reviews and CI. Employees can see and
                     manage their own connections; all evidence is transparent.
@@ -258,7 +258,7 @@ export default function GitHubIntegrationsPage() {
             {/* Accounts */}
             <Card className="p-6">
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-semibold text-[#14532d] flex items-center gap-2">
+                    <h2 className="text-lg font-semibold text-[var(--ink)] flex items-center gap-2">
                         <Github className="h-5 w-5" /> Connected Accounts
                         <span className="text-sm font-normal text-slate-400">({accounts.length})</span>
                     </h2>
@@ -283,13 +283,13 @@ export default function GitHubIntegrationsPage() {
                                     // eslint-disable-next-line @next/next/no-img-element
                                     <img src={acc.avatarUrl} alt={acc.githubUsername} className="h-10 w-10 rounded-full" />
                                 ) : (
-                                    <div className="h-10 w-10 rounded-full bg-[#14532d]/10 text-[#14532d] flex items-center justify-center font-semibold">
+                                    <div className="h-10 w-10 rounded-full bg-[#0075de]/10 text-[#0075de] flex items-center justify-center font-semibold">
                                         {acc.githubUsername.charAt(0).toUpperCase()}
                                     </div>
                                 )}
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <span className="font-medium text-[#0a3b2a]">{acc.githubUsername}</span>
+                                        <span className="font-medium text-[var(--ink)]">{acc.githubUsername}</span>
                                         <Badge variant="outline" className={STATUS_COLORS[acc.status] ?? ''}>
                                             {statusLabel(acc.status)}
                                         </Badge>
@@ -342,7 +342,7 @@ export default function GitHubIntegrationsPage() {
 
             {/* Repositories */}
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] flex items-center gap-2 mb-4">
+                <h2 className="text-lg font-semibold text-[var(--ink)] flex items-center gap-2 mb-4">
                     <GitBranch className="h-5 w-5" /> Repositories
                     <span className="text-sm font-normal text-slate-400">({repos.length})</span>
                 </h2>
@@ -383,7 +383,7 @@ export default function GitHubIntegrationsPage() {
                                         href={repo.url}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="font-medium text-[#0a3b2a] hover:underline"
+                                        className="font-medium text-[#0075de] hover:underline"
                                     >
                                         {repo.fullName}
                                     </a>

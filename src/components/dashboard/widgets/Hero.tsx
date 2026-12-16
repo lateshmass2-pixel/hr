@@ -20,117 +20,57 @@ export function Hero({ userName, stats }: HeroProps) {
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full overflow-hidden rounded-3xl bg-gradient-to-r from-[#0f3d2e] via-[#134e4a] to-[#14532d] shadow-xl"
+            transition={{ duration: 0.3 }}
+            className="relative w-full overflow-hidden rounded-[16px] bg-[#213183] text-white shadow-notion-1"
         >
-            {/* Background Pattern - Subtle Grid */}
-            <div className="absolute inset-0 z-0 opacity-[0.05]"
-                style={{
-                    backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
-                    backgroundSize: '24px 24px',
-                }}
-            />
+            {/* Notion Sticker Constellation Dots */}
+            <div className="notion-sticker pointer-events-none absolute top-5 right-14 h-2.5 w-2.5 rounded-full bg-[#62aef0]/75" />
+            <div className="notion-sticker pointer-events-none absolute bottom-6 right-40 h-2 w-2 rounded-full bg-[#ff64c8]/70" />
+            <div className="notion-sticker pointer-events-none absolute top-12 left-1/2 h-2 w-2 rounded-full bg-[#d6b6f6]/75" />
 
-            {/* Glowing Orbs */}
-            <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-blue-500/20 blur-3xl filter" />
-            <div className="absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl filter" />
-
-            <div className="relative z-10 p-8 lg:p-10">
-                <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-                    {/* Greeting Section */}
+            <div className="relative z-10 p-7 lg:p-9">
+                <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
                     <div className="max-w-xl space-y-2">
-                        <motion.div
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: 0.2, duration: 0.5 }}
-                        >
-                            <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-blue-200 backdrop-blur-md border border-white/10">
-                                <span className="mr-1.5 flex h-2 w-2 relative">
-                                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-                                </span>
-                                System Operational
-                            </span>
-                        </motion.div>
+                        <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">
+                            <span className="mr-1.5 h-2 w-2 rounded-full bg-[#1aae39]" />
+                            Workspace Ready · {userName}
+                        </span>
 
-                        <motion.h1
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.3, duration: 0.6 }}
-                            className="text-4xl font-extrabold tracking-tight text-white lg:text-5xl"
-                        >
+                        <h1 className="text-3xl font-bold tracking-heading-1 text-white lg:text-[40px] lg:leading-[1.1]">
                             {greeting}
-                        </motion.h1>
+                        </h1>
 
-                        <motion.p
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 0.4, duration: 0.6 }}
-                            className="text-lg text-slate-300 font-medium"
-                        >
-                            Here's your command center overview for today.
-                        </motion.p>
+                        <p className="text-[15px] text-white/80">
+                            Here&apos;s your calm command center overview for today.
+                        </p>
                     </div>
 
-                    {/* Quick Stats Grid - Inside Hero */}
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: 0.5, duration: 0.5 }}
-                        className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:w-auto"
-                    >
-                        <HeroStat
-                            label="Employees"
-                            value={stats.totalEmployees}
-                            icon={<Users className="text-blue-400" size={18} />}
-                            delay={0.6}
-                        />
-                        <HeroStat
-                            label="Projects"
-                            value={stats.activeProjects}
-                            icon={<FolderKanban className="text-emerald-400" size={18} />}
-                            delay={0.7}
-                        />
-                        <HeroStat
-                            label="Open Rolls"
-                            value={stats.openRoles}
-                            icon={<Briefcase className="text-amber-400" size={18} />}
-                            delay={0.8}
-                        />
-                        <HeroStat
-                            label="Actions"
-                            value={stats.pendingActions}
-                            icon={<Zap className="text-rose-400" size={18} />}
-                            delay={0.9}
-                        />
-                    </motion.div>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:w-auto">
+                        <HeroStat label="Employees" value={stats.totalEmployees} icon={<Users className="text-[#62aef0]" size={16} />} />
+                        <HeroStat label="Projects" value={stats.activeProjects} icon={<FolderKanban className="text-[#2a9d99]" size={16} />} />
+                        <HeroStat label="Open Roles" value={stats.openRoles} icon={<Briefcase className="text-[#d6b6f6]" size={16} />} />
+                        <HeroStat label="Actions" value={stats.pendingActions} icon={<Zap className="text-[#ff64c8]" size={16} />} />
+                    </div>
                 </div>
             </div>
         </motion.div>
     );
 }
 
-function HeroStat({ label, value, icon, delay }: { label: string; value: number; icon: React.ReactNode; delay: number }) {
+function HeroStat({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) {
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay, duration: 0.5 }}
-            className="group flex flex-col justify-between rounded-2xl bg-white/5 p-4 backdrop-blur-md transition-all hover:bg-white/10 hover:shadow-lg hover:-translate-y-1 border border-white/5"
-        >
-            <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 group-hover:text-slate-200 transition-colors">
+        <div className="flex flex-col justify-between rounded-[12px] bg-white/10 p-3.5 border border-white/10">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.125px] text-white/75">
                     {label}
                 </span>
-                <div className="opacity-70 group-hover:opacity-100 transition-opacity">
-                    {icon}
-                </div>
+                {icon}
             </div>
             <div className="text-2xl font-bold text-white tabular-nums">
                 <KineticCounter to={value} />
             </div>
-        </motion.div>
+        </div>
     );
 }

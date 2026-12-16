@@ -132,7 +132,7 @@ export function LaunchAssessmentDialog({ candidateId, candidateName, jobId }: La
 
                 {!sessionId && (
                     <DialogFooter>
-                        <Button onClick={handleLaunch} disabled={loading} className="w-full bg-[#14532d] hover:bg-[#166534]">
+                        <Button onClick={handleLaunch} disabled={loading} className="w-full" variant="pill">
                             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Send Assessment Invites?"}
                         </Button>
                     </DialogFooter>

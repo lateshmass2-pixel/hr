@@ -7,7 +7,7 @@ interface TaskVelocityChartProps {
     pendingTasks: number
 }
 
-const COLORS = ['#10b981', '#f59e0b']
+const COLORS = ['#0075de', '#62aef0']
 
 export function TaskVelocityChart({ completedTasks, pendingTasks }: TaskVelocityChartProps) {
     const data = [
@@ -20,9 +20,9 @@ export function TaskVelocityChart({ completedTasks, pendingTasks }: TaskVelocity
 
     if (total === 0) {
         return (
-            <div className="bg-white rounded-3xl border border-[#E2E8F0] shadow-md p-6">
-                <h3 className="font-semibold text-[#0F172A] mb-4">Task Velocity</h3>
-                <div className="h-[200px] flex items-center justify-center text-[#94A3B8]">
+            <div className="notion-card p-6">
+                <h3 className="font-semibold text-[var(--ink)] mb-4">Task Velocity</h3>
+                <div className="h-[200px] flex items-center justify-center text-[var(--ink-faint)] text-sm">
                     No tasks yet
                 </div>
             </div>
@@ -30,10 +30,10 @@ export function TaskVelocityChart({ completedTasks, pendingTasks }: TaskVelocity
     }
 
     return (
-        <div className="bg-white rounded-3xl border border-[#E2E8F0] shadow-md p-6">
+        <div className="notion-card-elevated p-6">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="font-semibold text-[#0F172A]">Task Velocity</h3>
-                <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full border border-emerald-200">
+                <h3 className="font-semibold text-[var(--ink)]">Task Velocity</h3>
+                <span className="text-xs font-semibold text-[#0075de] bg-[#0075de]/10 px-2.5 py-0.5 rounded-full">
                     {completionRate}% Complete
                 </span>
             </div>
@@ -45,39 +45,39 @@ export function TaskVelocityChart({ completedTasks, pendingTasks }: TaskVelocity
                             cx="50%"
                             cy="50%"
                             innerRadius={50}
-                            outerRadius={80}
-                            paddingAngle={5}
+                            outerRadius={78}
+                            paddingAngle={4}
                             dataKey="value"
                         >
-                            {data.map((entry, index) => (
+                            {data.map((_, index) => (
                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
                         </Pie>
                         <Tooltip
                             contentStyle={{
-                                borderRadius: '12px',
-                                border: '1px solid #E2E8F0',
-                                backgroundColor: '#ffffff',
-                                color: '#0F172A',
-                                boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                                borderRadius: '8px',
+                                border: '1px solid var(--hairline)',
+                                backgroundColor: 'var(--bg-surface)',
+                                color: 'var(--ink)',
+                                boxShadow: 'var(--shadow-level-2)'
                             }}
                         />
                         <Legend
                             verticalAlign="bottom"
                             height={36}
-                            formatter={(value) => <span className="text-sm text-[#475569]">{value}</span>}
+                            formatter={(value) => <span className="text-xs text-[var(--ink-muted)]">{value}</span>}
                         />
                     </PieChart>
                 </ResponsiveContainer>
             </div>
-            <div className="flex justify-center gap-6 mt-2 text-sm">
+            <div className="flex justify-center gap-8 mt-2 pt-3 border-t border-[var(--hairline)] text-sm">
                 <div className="text-center">
-                    <div className="font-bold text-[#0F172A]">{completedTasks}</div>
-                    <div className="text-[#475569] text-xs">Completed</div>
+                    <div className="font-bold text-[var(--ink)] tabular-nums">{completedTasks}</div>
+                    <div className="text-[var(--ink-muted)] text-xs">Completed</div>
                 </div>
                 <div className="text-center">
-                    <div className="font-bold text-[#0F172A]">{pendingTasks}</div>
-                    <div className="text-[#475569] text-xs">Pending</div>
+                    <div className="font-bold text-[var(--ink)] tabular-nums">{pendingTasks}</div>
+                    <div className="text-[var(--ink-muted)] text-xs">Pending</div>
                 </div>
             </div>
         </div>

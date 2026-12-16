@@ -242,13 +242,13 @@ export default function LearningPage() {
                                                                     initial={{ width: 0 }}
                                                                     animate={{ width: `${course.progress}%` }}
                                                                     transition={{ duration: 0.5 }}
-                                                                    className="h-full bg-emerald-800 rounded-full"
+                                                                    className="h-full bg-[#0075de] rounded-full"
                                                                 />
                                                             </div>
                                                         </div>
 
                                                         {/* Action */}
-                                                        <div className="flex items-center gap-1 text-sm font-medium text-[#14532d]">
+                                                        <div className="flex items-center gap-1 text-sm font-medium text-[#0075de]">
                                                             Continue <ChevronRight size={14} />
                                                         </div>
                                                     </div>

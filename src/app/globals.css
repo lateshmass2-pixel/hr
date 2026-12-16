@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,57 +5,119 @@
 @layer base {
   :root {
     /* ═══════════════════════════════════════════════════
-       PREMIUM STRIPE DESIGN SYSTEM
+       NOTION DESIGN SYSTEM — LIGHT MODE (Warm Paper Calm)
     ═══════════════════════════════════════════════════ */
+    --bg-canvas: #ffffff;
+    --bg-canvas-soft: #f6f5f4;
+    --bg-surface: #ffffff;
+    --bg-surface-hover: rgba(0, 0, 0, 0.035);
+    --bg-sidebar: #fbfbfa;
+    --bg-sidebar-hover: rgba(0, 0, 0, 0.045);
+    --bg-sidebar-active: rgba(0, 117, 222, 0.08);
 
-    /* Background */
-    --bg-main: #FAFCF8;
-    --bg-card: #FFFFFF;
+    --ink: #191918;
+    --ink-secondary: #31302e;
+    --ink-muted: #615d59;
+    --ink-faint: #a39e98;
+    --hairline: #e6e6e6;
+    --input-border: #dddddd;
 
-    /* Text Colors */
-    --text-primary: #0F172A;
-    --text-secondary: #475569;
-    --text-muted: #94A3B8;
+    /* Single Structural Accent — Notion Blue */
+    --notion-primary: #0075de;
+    --notion-primary-active: #005bab;
+    --notion-secondary: #213183;
 
-    /* Accent Colors */
-    --accent-blue: #0ea5e9;
-    --accent-purple: #8b5cf6;
-    --accent-pink: #ec4899;
-    --accent-orange: #f59e0b;
-    --accent-green: #0A3B2A;
-    --accent-teal: #14B8A6;
+    /* Decorative Sticker Palette */
+    --sticker-sky: #62aef0;
+    --sticker-purple: #d6b6f6;
+    --sticker-purple-deep: #391c57;
+    --sticker-pink: #ff64c8;
+    --sticker-orange: #dd5b00;
+    --sticker-orange-deep: #793400;
+    --sticker-teal: #2a9d99;
+    --sticker-green: #1aae39;
+    --sticker-brown: #523410;
 
-    /* Shadows (Stripe-like) */
-    --shadow-soft: 0 4px 6px -1px rgba(10, 59, 42, 0.04), 0 2px 4px -2px rgba(10, 59, 42, 0.02);
-    --shadow-card: 0 10px 15px -3px rgba(10, 59, 42, 0.06), 0 4px 6px -4px rgba(10, 59, 42, 0.03);
-    --shadow-hover: 0 20px 25px -5px rgba(10, 59, 42, 0.08), 0 8px 10px -6px rgba(10, 59, 42, 0.04);
+    /* Notion Barely-There Layered Shadows (DESIGN.md) */
+    --shadow-level-1:
+      0 0.175px 1.041px rgba(0, 0, 0, 0.01),
+      0 0.8px 2.925px rgba(0, 0, 0, 0.02),
+      0 2.025px 7.847px rgba(0, 0, 0, 0.027),
+      0 4px 18px rgba(0, 0, 0, 0.04);
+    --shadow-level-2:
+      0 1px 2px rgba(0, 0, 0, 0.02),
+      0 6px 16px rgba(0, 0, 0, 0.04),
+      0 23px 52px rgba(0, 0, 0, 0.05);
 
-    /* Border Radius */
-    --radius-card: 16px;
-    --radius-button: 9999px;
-    --radius-input: 12px;
-
-    /* Shadcn Defaults */
-    --background: 0 0% 98%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    /* Shadcn HSL Tokens mapped to Notion Light */
+    --background: 40 11% 96%;          /* #f6f5f4 */
+    --foreground: 60 2% 10%;           /* #191918 */
+    --card: 0 0% 100%;                 /* #ffffff */
+    --card-foreground: 60 2% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 221 83% 53%;
+    --popover-foreground: 60 2% 10%;
+    --primary: 208 100% 44%;           /* #0075de */
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 84% 60%;
+    --secondary: 40 11% 96%;
+    --secondary-foreground: 40 4% 19%;
+    --muted: 40 10% 93%;
+    --muted-foreground: 30 4% 37%;     /* #615d59 */
+    --accent: 40 10% 94%;
+    --accent-foreground: 60 2% 10%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
-    --radius: 1rem;
+    --border: 0 0% 90%;                /* #e6e6e6 */
+    --input: 0 0% 87%;                 /* #dddddd */
+    --ring: 208 100% 44%;              /* #0075de */
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    /* ═══════════════════════════════════════════════════
+       NOTION DESIGN SYSTEM — DARK MODE (Screenshot Match)
+    ═══════════════════════════════════════════════════ */
+    --bg-canvas: #191919;
+    --bg-canvas-soft: #191919;
+    --bg-surface: #202020;
+    --bg-surface-hover: rgba(255, 255, 255, 0.055);
+    --bg-sidebar: #202020;
+    --bg-sidebar-hover: rgba(255, 255, 255, 0.06);
+    --bg-sidebar-active: rgba(255, 255, 255, 0.09);
+
+    --ink: #f0efed;
+    --ink-secondary: #d4d3d0;
+    --ink-muted: #9b9a97;
+    --ink-faint: #6b6a67;
+    --hairline: #2f2f2f;
+    --input-border: #373737;
+
+    --shadow-level-1:
+      0 1px 2px rgba(0, 0, 0, 0.24),
+      0 4px 14px rgba(0, 0, 0, 0.28);
+    --shadow-level-2:
+      0 4px 12px rgba(0, 0, 0, 0.36),
+      0 20px 48px rgba(0, 0, 0, 0.48);
+
+    /* Shadcn HSL Tokens mapped to Notion Dark (#191919) */
+    --background: 0 0% 10%;            /* #191919 */
+    --foreground: 40 9% 94%;           /* #f0efed */
+    --card: 0 0% 12.5%;                /* #202020 */
+    --card-foreground: 40 9% 94%;
+    --popover: 0 0% 15%;               /* #262626 */
+    --popover-foreground: 40 9% 94%;
+    --primary: 208 100% 46%;           /* #0075de */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 16%;
+    --secondary-foreground: 40 9% 94%;
+    --muted: 0 0% 16%;
+    --muted-foreground: 45 2% 60%;     /* #9b9a97 */
+    --accent: 0 0% 17%;
+    --accent-foreground: 40 9% 94%;
+    --destructive: 0 65% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 18.5%;              /* #2f2f2f */
+    --input: 0 0% 21.5%;               /* #373737 */
+    --ring: 208 100% 46%;
   }
 
   html {
@@ -66,259 +126,273 @@
 
   body {
     @apply antialiased;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background: var(--bg-main);
-    color: var(--text-primary);
-    letter-spacing: -0.01em;
+    font-family: 'NotionInter', var(--font-inter), 'Inter', -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-feature-settings: "lnum" 1, "locl" 1;
+    background-color: var(--bg-canvas-soft);
+    color: var(--ink);
   }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'NotionInter', var(--font-inter), 'Inter', -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-feature-settings: "lnum" 1, "locl" 1;
+  }
+}
+
+/* Sticker accent toggle support */
+html[data-stickers="off"] .notion-sticker {
+  filter: grayscale(100%);
+  opacity: 0.55;
 }
 
 @layer components {
   /* ═══════════════════════════════════════════════════
-     GRADIENT STAT CARDS - 4 Color Variants
+     NOTION SURFACE & CARD PRIMITIVES
   ═══════════════════════════════════════════════════ */
 
-  .gradient-card {
-    @apply relative overflow-hidden p-6;
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-soft);
-    transition: all 0.3s ease;
+  .notion-card {
+    background-color: var(--bg-surface);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
   }
 
-  .gradient-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-hover);
+  .notion-card-elevated {
+    background-color: var(--bg-surface);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    box-shadow: var(--shadow-level-1);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
   }
 
-  /* Pink/Purple Gradient -> Milk White mesh */
-  .gradient-pink {
-    background: linear-gradient(135deg, #FFFFFF 0%, #FAFCF8 50%, #F0FDF4 100%);
-    border: 1px solid rgba(16, 185, 129, 0.05);
+  .notion-card-elevated:hover {
+    box-shadow: var(--shadow-level-2);
   }
-
-  /* Peach/Orange Gradient -> Warm Milk White */
-  .gradient-peach {
-    background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 50%, #F0FDF4 100%);
-    border: 1px solid rgba(16, 185, 129, 0.05);
-  }
-
-  /* Blue/Indigo Gradient -> Clean White */
-  .gradient-blue {
-    background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 50%, #F1F5F9 100%);
-    border: 1px solid rgba(148, 163, 184, 0.05);
-  }
-
-  /* Orange Gradient (Explicit) -> Green accent */
-  .gradient-orange {
-    background: linear-gradient(135deg, #FAFCF8 0%, #ECFDF5 100%);
-    border: 1px solid rgba(16, 185, 129, 0.05);
-  }
-
-  /* Mint/Teal Gradient */
-  .gradient-mint {
-    background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 50%, #D1FAE5 100%);
-    border: 1px solid rgba(16, 185, 129, 0.05);
-  }
-
-  /* Indigo/Blue Gradient (For Employee Dash) */
-  .gradient-indigo {
-    background: linear-gradient(135deg, #FAFCF8 0%, #F1F5F9 50%, #E2E8F0 100%);
-    border: 1px solid rgba(148, 163, 184, 0.05);
-  }
-
-  /* ═══════════════════════════════════════════════════
-     SOFT CARDS - Clean White Aesthetic
-  ═══════════════════════════════════════════════════ */
 
   .soft-card {
-    @apply bg-white p-6;
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
+    @apply notion-card p-6;
   }
 
   .soft-card-hover {
-    @apply soft-card transition-all duration-300 cursor-pointer;
+    @apply notion-card p-6 cursor-pointer;
   }
 
   .soft-card-hover:hover {
-    box-shadow: var(--shadow-hover);
-    transform: translateY(-2px);
+    box-shadow: var(--shadow-level-1);
   }
 
   /* ═══════════════════════════════════════════════════
-     SIDEBAR STYLES
+     NOTION BUTTON PRIMITIVES (DESIGN.md)
   ═══════════════════════════════════════════════════ */
 
-  .sidebar-link {
-    @apply flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200;
-    color: var(--text-secondary);
+  .notion-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-medium text-sm px-5 py-2.5 text-white transition-all duration-150 active:scale-95;
+    background-color: var(--notion-primary);
+  }
+  .notion-btn-primary:hover {
+    background-color: var(--notion-primary-active);
   }
 
-  .sidebar-link:hover {
-    @apply bg-slate-50;
-    color: var(--text-primary);
+  .notion-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-medium text-sm px-5 py-2.5 transition-all duration-150 active:scale-95;
+    background-color: var(--bg-surface);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-level-1);
   }
 
-  .sidebar-link-active {
-    @apply bg-emerald-50 text-[#0A3B2A] font-semibold border-l-4 border-[#0A3B2A];
+  .notion-btn-utility {
+    @apply inline-flex items-center justify-center gap-2 rounded-[8px] font-medium text-sm px-3.5 py-1.5 transition-colors duration-150 active:scale-95;
+    background-color: var(--bg-surface);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
   }
-
-  /* ═══════════════════════════════════════════════════
-     PILL BADGES & BUTTONS
-  ═══════════════════════════════════════════════════ */
-
-  .trend-badge {
-    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold;
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(4px);
-  }
-
-  .trend-badge-up {
-    @apply trend-badge text-emerald-600;
-  }
-
-  .trend-badge-down {
-    @apply trend-badge text-rose-600;
+  .notion-btn-utility:hover {
+    background-color: var(--bg-surface-hover);
   }
 
   .pill-button {
-    @apply px-6 py-3 rounded-full font-semibold text-sm transition-all duration-200;
-    @apply hover:scale-[1.02] active:scale-[0.98];
+    @apply px-5 py-2.5 rounded-full font-medium text-sm transition-all duration-150 active:scale-95;
   }
 
   .pill-button-primary {
-    @apply pill-button bg-[#0A3B2A] text-white hover:bg-[#064e3b];
-    box-shadow: 0 4px 14px -2px rgba(10, 59, 42, 0.3);
+    @apply notion-btn-primary;
   }
 
   .pill-button-secondary {
-    @apply pill-button bg-gray-100 text-gray-700 hover:bg-gray-200;
+    @apply notion-btn-utility;
   }
 
   /* ═══════════════════════════════════════════════════
-     SEARCH BAR
+     NOTION INPUT & SEARCH
   ═══════════════════════════════════════════════════ */
+
+  .notion-input {
+    @apply w-full text-sm transition-shadow duration-150;
+    background-color: var(--bg-surface);
+    color: var(--ink);
+    border: 1px solid var(--input-border);
+    border-radius: 4px;
+    padding: 6px 10px;
+  }
+  .notion-input::placeholder {
+    color: var(--ink-faint);
+  }
+  .notion-input:focus {
+    outline: none;
+    border-color: var(--notion-primary);
+    box-shadow: var(--shadow-level-1);
+  }
 
   .search-input {
-    @apply w-full px-5 py-3 bg-white rounded-full text-sm border border-slate-200;
-    @apply placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500/30;
-    @apply transition-all duration-200;
+    @apply w-full px-3.5 py-1.5 text-sm transition-all duration-150;
+    background-color: var(--bg-surface);
+    color: var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
   }
-
+  .search-input::placeholder {
+    color: var(--ink-faint);
+  }
   .search-input:focus {
-    @apply shadow-sm bg-white;
+    outline: none;
+    border-color: var(--notion-primary);
+    box-shadow: var(--shadow-level-1);
   }
 
   /* ═══════════════════════════════════════════════════
-     CHART CONTAINERS
+     NOTION SIDEBAR ROW
   ═══════════════════════════════════════════════════ */
+
+  .sidebar-link {
+    @apply flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-[13.5px] font-medium transition-colors duration-150;
+    color: var(--ink-muted);
+  }
+
+  .sidebar-link:hover {
+    background-color: var(--bg-sidebar-hover);
+    color: var(--ink);
+  }
+
+  .sidebar-link-active {
+    background-color: var(--bg-sidebar-active);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     TYPOGRAPHY HELPERS (DESIGN.md — NotionInter / Inter)
+  ═══════════════════════════════════════════════════ */
+
+  .notion-display-1 {
+    font-size: clamp(2.5rem, 4.5vw, 4rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -2.125px;
+  }
+
+  .notion-display-2 {
+    font-size: clamp(2.125rem, 3.8vw, 3.375rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -1.875px;
+  }
+
+  .notion-heading-1 {
+    font-size: clamp(1.75rem, 2.5vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+
+  .notion-heading-2 {
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.23;
+    letter-spacing: -0.625px;
+  }
+
+  .notion-heading-3 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.27;
+    letter-spacing: -0.25px;
+  }
+
+  .notion-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.125px;
+  }
+
+  .notion-body-md {
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+
+  .notion-body-sm {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.33;
+    letter-spacing: 0;
+  }
+
+  .notion-caption {
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.43;
+    letter-spacing: 0;
+  }
+
+  .notion-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.33;
+    letter-spacing: 0.125px;
+  }
 
   .chart-card {
-    @apply bg-white p-6;
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-  }
-
-  /* ═══════════════════════════════════════════════════
-     TIMELINE STYLES
-  ═══════════════════════════════════════════════════ */
-
-  .timeline-container {
-    @apply relative flex items-center gap-4 py-4 overflow-x-auto;
-  }
-
-  .timeline-marker {
-    @apply relative flex flex-col items-center;
-  }
-
-  .timeline-avatar {
-    @apply w-12 h-12 rounded-full border-4 border-white shadow-lg;
-    @apply flex items-center justify-center text-white font-bold text-sm;
-  }
-
-  .timeline-line {
-    @apply absolute top-1/2 left-0 right-0 h-0.5 bg-gray-200 -z-10;
-  }
-}
-
-@layer utilities {
-
-  /* Text utilities */
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  /* Shadow utilities */
-  .shadow-soft {
-    box-shadow: var(--shadow-soft);
-  }
-
-  .shadow-card {
-    box-shadow: var(--shadow-card);
-  }
-
-  .shadow-hover {
-    box-shadow: var(--shadow-hover);
-  }
-
-  .emerald-glow {
-    box-shadow: 0 0 20px rgba(16, 185, 129, 0.15), 0 0 40px rgba(16, 185, 129, 0.1);
-  }
-
-  .glass-morphism {
-    @apply bg-white/70 backdrop-blur-xl border border-white/20 shadow-xl;
+    @apply notion-card p-6;
   }
 }
 
 /* ═══════════════════════════════════════════════════
-   ANIMATIONS
+   ANIMATIONS & SCROLLBARS
 ═══════════════════════════════════════════════════ */
 
 @keyframes fade-in-up {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(10px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-@keyframes slide-in-right {
-  from {
-    opacity: 0;
-    transform: translateX(16px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 .animate-fade-in-up {
-  animation: fade-in-up 0.4s ease-out forwards;
+  animation: fade-in-up 0.3s ease-out forwards;
 }
 
-.animate-slide-in-right {
-  animation: slide-in-right 0.3s ease-out forwards;
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-/* Staggered delays */
-.delay-75 {
-  animation-delay: 75ms;
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.delay-150 {
-  animation-delay: 150ms;
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.25);
+  border-radius: 9999px;
 }
 
-.delay-225 {
-  animation-delay: 225ms;
-}
-
-.delay-300 {
-  animation-delay: 300ms;
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.45);
 }

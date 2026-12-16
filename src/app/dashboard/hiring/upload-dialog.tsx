@@ -185,7 +185,7 @@ export function UploadDialog() {
                 </div>
 
                 <div className="flex justify-end">
-                    <Button onClick={handleUpload} disabled={uploading || files.length === 0} className="bg-[#14532d] hover:bg-[#166534]">
+                    <Button onClick={handleUpload} disabled={uploading || files.length === 0} variant="pill">
                         {uploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Upload & Parse Candidates'}
                     </Button>
                 </div>

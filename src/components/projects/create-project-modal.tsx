@@ -22,10 +22,9 @@ import {
 import { Plus, X, FolderKanban, Users, CheckCircle2 } from "lucide-react"
 
 export default function CreateProjectModal() {
-    const { addProject, addTask, users, currentUser } = useHems()
+    const { addProject, addTask, users } = useHems()
     const [open, setOpen] = useState(false)
 
-    // Form State
     const [title, setTitle] = useState("")
     const [deadline, setDeadline] = useState("")
     const [teamLeadId, setTeamLeadId] = useState("")
@@ -33,7 +32,6 @@ export default function CreateProjectModal() {
     const [tasks, setTasks] = useState<string[]>([])
     const [newTask, setNewTask] = useState("")
 
-    // Fallback: fetch profiles directly if HemsContext users is empty
     const [fallbackUsers, setFallbackUsers] = useState<{ id: string; name: string; globalRole?: string; jobTitle?: string }[]>([])
 
     useEffect(() => {
@@ -51,15 +49,12 @@ export default function CreateProjectModal() {
 
     const allUsers = users.length > 0 ? users : fallbackUsers
 
-    // Filter out HR admins from selection lists
     const selectableUsers = useMemo(() =>
         allUsers.filter(u => u.globalRole !== 'HR_ADMIN'),
     [allUsers])
 
-    // Team lead candidates = all non-HR users
     const leadCandidates = selectableUsers
 
-    // Member candidates = exclude HR users, the selected team lead, and already-selected members
     const memberCandidates = useMemo(() =>
         selectableUsers.filter(u => u.id !== teamLeadId && !selectedMembers.includes(u.id)),
     [selectableUsers, teamLeadId, selectedMembers])
@@ -117,112 +112,104 @@ export default function CreateProjectModal() {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button className="bg-[#14532d] hover:bg-[#166534] text-white rounded-2xl px-5 h-10 text-sm font-bold shadow-lg shadow-green-900/10">
-                    <Plus size={16} className="mr-1.5" /> New Project
+                <Button variant="pill" size="sm">
+                    <Plus size={15} /> New Project
                 </Button>
             </DialogTrigger>
 
-            <DialogContent className="max-w-md p-0 overflow-hidden border-none rounded-3xl bg-white shadow-2xl gap-0">
+            <DialogContent className="max-w-md p-0 overflow-hidden gap-0">
                 <DialogTitle className="sr-only">Create Project</DialogTitle>
-                {/* Compact Header */}
-                <div className="bg-gradient-to-r from-[#14532d] to-[#166534] px-5 py-4 flex items-center gap-3">
-                    <div className="w-9 h-9 bg-white/15 backdrop-blur rounded-xl flex items-center justify-center">
-                        <FolderKanban className="text-white" size={18} />
+                <div className="bg-[#213183] px-5 py-4 flex items-center gap-3 text-white">
+                    <div className="w-9 h-9 bg-white/15 rounded-[8px] flex items-center justify-center">
+                        <FolderKanban size={18} />
                     </div>
                     <div>
-                        <h2 className="text-base font-bold text-white tracking-tight">Create Project</h2>
-                        <p className="text-emerald-200/60 text-xs font-medium">Set up team and objectives</p>
+                        <h2 className="text-base font-semibold tracking-tight">Create Project</h2>
+                        <p className="text-white/75 text-xs">Set up team and objectives</p>
                     </div>
                 </div>
 
-                {/* Compact Form Body */}
                 <div className="px-5 py-4 space-y-4 max-h-[60vh] overflow-y-auto">
-                    {/* Row 1: Title + Deadline */}
                     <div className="grid grid-cols-5 gap-3">
                         <div className="col-span-3 space-y-1">
-                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Title *</label>
+                            <label className="text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px]">Title *</label>
                             <Input
                                 placeholder="Project name"
                                 value={title}
                                 onChange={e => setTitle(e.target.value)}
-                                className="h-9 rounded-xl border-slate-200 bg-slate-50 text-sm font-medium focus:ring-green-600/20 focus:border-green-700"
                             />
                         </div>
                         <div className="col-span-2 space-y-1">
-                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Deadline *</label>
+                            <label className="text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px]">Deadline *</label>
                             <Input
                                 type="date"
                                 value={deadline}
                                 onChange={e => setDeadline(e.target.value)}
-                                className="h-9 rounded-xl border-slate-200 bg-slate-50 text-sm font-medium focus:ring-green-600/20 focus:border-green-700"
                             />
                         </div>
                     </div>
 
-                    {/* Team Lead */}
                     <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                            <Users size={10} /> Team Lead *
+                        <label className="text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px] flex items-center gap-1.5">
+                            <Users size={11} /> Team Lead *
                         </label>
                         <Select value={teamLeadId} onValueChange={(val) => { setTeamLeadId(val); setSelectedMembers(prev => prev.filter(m => m !== val)) }}>
-                            <SelectTrigger className="h-9 rounded-xl border-slate-200 bg-slate-50 text-sm font-medium">
+                            <SelectTrigger>
                                 <SelectValue placeholder="Select lead" />
                             </SelectTrigger>
-                            <SelectContent className="rounded-xl border-slate-200 shadow-lg">
+                            <SelectContent>
                                 {leadCandidates.length > 0 ? leadCandidates.map(user => (
-                                    <SelectItem key={user.id} value={user.id} className="rounded-lg text-sm">
+                                    <SelectItem key={user.id} value={user.id}>
                                         <div className="flex items-center gap-2">
-                                            <div className="w-5 h-5 rounded-md bg-green-100 text-green-800 flex items-center justify-center text-[9px] font-bold">
+                                            <div className="w-5 h-5 rounded-[4px] bg-[#0075de]/15 text-[#0075de] flex items-center justify-center text-[9px] font-bold">
                                                 {getInitials(user.name)}
                                             </div>
-                                            <span className="font-semibold text-slate-800">{user.name}</span>
-                                            {user.jobTitle && <span className="text-[10px] text-slate-400">· {user.jobTitle}</span>}
+                                            <span className="font-medium text-[var(--ink)]">{user.name}</span>
+                                            {user.jobTitle && <span className="text-[11px] text-[var(--ink-faint)]">· {user.jobTitle}</span>}
                                         </div>
                                     </SelectItem>
                                 )) : (
-                                    <div className="p-3 text-xs text-center text-slate-400">No team members found</div>
+                                    <div className="p-3 text-xs text-center text-[var(--ink-faint)]">No team members found</div>
                                 )}
                             </SelectContent>
                         </Select>
                     </div>
 
-                    {/* Squad Members */}
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                            <Users size={10} /> Members
+                        <label className="text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px] flex items-center gap-1.5">
+                            <Users size={11} /> Members
                         </label>
                         <Select onValueChange={toggleMember}>
-                            <SelectTrigger className="h-9 rounded-xl border-slate-200 bg-slate-50 text-sm font-medium">
+                            <SelectTrigger>
                                 <SelectValue placeholder="Add members" />
                             </SelectTrigger>
-                            <SelectContent className="rounded-xl border-slate-200 shadow-lg">
+                            <SelectContent>
                                 {memberCandidates.length > 0 ? memberCandidates.map(user => (
-                                    <SelectItem key={user.id} value={user.id} className="rounded-lg text-sm">
+                                    <SelectItem key={user.id} value={user.id}>
                                         <div className="flex items-center gap-2">
-                                            <div className="w-5 h-5 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center text-[9px] font-bold">
+                                            <div className="w-5 h-5 rounded-[4px] bg-[var(--bg-canvas-soft)] text-[var(--ink)] flex items-center justify-center text-[9px] font-bold">
                                                 {getInitials(user.name)}
                                             </div>
-                                            <span className="font-semibold text-slate-800">{user.name}</span>
+                                            <span className="font-medium text-[var(--ink)]">{user.name}</span>
                                         </div>
                                     </SelectItem>
                                 )) : (
-                                    <div className="p-3 text-xs text-center text-slate-400">
+                                    <div className="p-3 text-xs text-center text-[var(--ink-faint)]">
                                         {selectableUsers.length === 0 ? "No team members found" : "All members assigned"}
                                     </div>
                                 )}
                             </SelectContent>
                         </Select>
 
-                        {/* Selected Member Chips */}
                         {selectedMembers.length > 0 && (
                             <div className="flex flex-wrap gap-1.5 pt-1">
                                 {selectedMembers.map(id => {
                                     const m = allUsers.find(u => u.id === id)
                                     if (!m) return null
                                     return (
-                                        <span key={id} className="inline-flex items-center gap-1 bg-green-50 border border-green-200 rounded-lg px-2 py-0.5 text-[11px] font-semibold text-green-800 animate-in fade-in zoom-in-95 duration-150">
+                                        <span key={id} className="inline-flex items-center gap-1 bg-[#0075de]/10 border border-[#0075de]/20 rounded-[5px] px-2 py-0.5 text-xs font-medium text-[#0075de]">
                                             {m.name}
-                                            <button onClick={() => toggleMember(id)} className="text-green-400 hover:text-red-500 transition-colors ml-0.5">
+                                            <button onClick={() => toggleMember(id)} className="hover:text-red-500 transition-colors ml-0.5">
                                                 <X size={11} />
                                             </button>
                                         </span>
@@ -232,17 +219,16 @@ export default function CreateProjectModal() {
                         )}
                     </div>
 
-                    {/* Quick Tasks */}
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                            <CheckCircle2 size={10} /> Initial Tasks
+                        <label className="text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-[0.125px] flex items-center gap-1.5">
+                            <CheckCircle2 size={11} /> Initial Tasks
                         </label>
                         <div className="space-y-1.5">
                             {tasks.map((task, i) => (
-                                <div key={i} className="flex items-center gap-2 bg-slate-50 border border-slate-100 rounded-lg px-3 py-1.5 group">
-                                    <span className="w-4 h-4 rounded-full border-2 border-green-300 shrink-0" />
-                                    <span className="text-xs font-medium text-slate-700 flex-1">{task}</span>
-                                    <button onClick={() => setTasks(t => t.filter((_, idx) => idx !== i))} className="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-red-500 transition-all">
+                                <div key={i} className="flex items-center gap-2 bg-[var(--bg-canvas-soft)] border border-[var(--hairline)] rounded-[6px] px-3 py-1.5 group">
+                                    <span className="w-3.5 h-3.5 rounded-full border-2 border-[#0075de] shrink-0" />
+                                    <span className="text-xs font-medium text-[var(--ink)] flex-1">{task}</span>
+                                    <button onClick={() => setTasks(t => t.filter((_, idx) => idx !== i))} className="opacity-0 group-hover:opacity-100 text-[var(--ink-faint)] hover:text-red-500 transition-all">
                                         <X size={12} />
                                     </button>
                                 </div>
@@ -253,9 +239,9 @@ export default function CreateProjectModal() {
                                     value={newTask}
                                     onChange={e => setNewTask(e.target.value)}
                                     onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddTask() } }}
-                                    className="h-8 rounded-lg border-slate-200 bg-white text-xs pr-8 font-medium placeholder:text-slate-300"
+                                    className="pr-8 text-xs"
                                 />
-                                <button onClick={handleAddTask} className="absolute right-1.5 top-1 p-1 text-green-600 hover:bg-green-50 rounded transition-colors">
+                                <button onClick={handleAddTask} className="absolute right-1.5 top-1.5 p-1 text-[#0075de] hover:bg-[#0075de]/10 rounded transition-colors">
                                     <Plus size={14} />
                                 </button>
                             </div>
@@ -263,15 +249,15 @@ export default function CreateProjectModal() {
                     </div>
                 </div>
 
-                {/* Compact Footer */}
-                <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center gap-2">
-                    <Button variant="outline" onClick={() => setOpen(false)} className="flex-1 h-9 rounded-xl border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-100">
+                <div className="px-5 py-3 bg-[var(--bg-canvas-soft)] border-t border-[var(--hairline)] flex items-center gap-2">
+                    <Button variant="utility" onClick={() => setOpen(false)} className="flex-1">
                         Cancel
                     </Button>
                     <Button
                         onClick={handleCreate}
                         disabled={!title || !teamLeadId || !deadline}
-                        className="flex-1 h-9 bg-[#14532d] hover:bg-[#166534] text-white rounded-xl font-semibold text-sm shadow-md shadow-green-900/10 disabled:opacity-40 disabled:cursor-not-allowed"
+                        variant="pill"
+                        className="flex-1"
                     >
                         Create Project
                     </Button>

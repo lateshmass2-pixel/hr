@@ -19,10 +19,10 @@ import { ArrowLeft, GitCommitHorizontal, GitPullRequest, ShieldCheck, Sparkles, 
 // =============================================================================
 
 const STATUS_STYLES: Record<string, string> = {
-    VERIFIED: 'bg-emerald-100 text-emerald-800',
-    REVIEW_REQUIRED: 'bg-amber-100 text-amber-800',
-    UNUSUAL_ACTIVITY: 'bg-orange-100 text-orange-800',
-    INSUFFICIENT_EVIDENCE: 'bg-gray-100 text-gray-600',
+    VERIFIED: 'bg-[#1aae39]/10 text-[#1aae39] border-[#1aae39]/25',
+    REVIEW_REQUIRED: 'bg-[#dd5b00]/10 text-[#dd5b00] border-[#dd5b00]/25',
+    UNUSUAL_ACTIVITY: 'bg-[#dd5b00]/15 text-[#dd5b00] border-[#dd5b00]/30',
+    INSUFFICIENT_EVIDENCE: 'bg-[var(--bg-canvas-soft)] text-[var(--ink-muted)]',
 }
 
 export default async function EmployeeWorkIntelligencePage({
@@ -76,10 +76,10 @@ export default async function EmployeeWorkIntelligencePage({
         <div className="p-6 max-w-6xl mx-auto space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                    <Link href="/dashboard/work-intelligence" className="text-slate-400 hover:text-[#14532d]">
+                    <Link href="/dashboard/work-intelligence" className="text-[var(--ink-muted)] hover:text-[#0075de]">
                         <ArrowLeft className="h-5 w-5" />
                     </Link>
-                    <h1 className="text-2xl font-bold text-[#0a3b2a]">
+                    <h1 className="text-2xl font-bold text-[var(--ink)]">
                         {view.employee.fullName} — Work Intelligence
                     </h1>
                 </div>
@@ -90,16 +90,16 @@ export default async function EmployeeWorkIntelligencePage({
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <Card className="p-4">
                     <div className="text-xs text-slate-500 flex items-center gap-1"><GitCommitHorizontal className="h-3.5 w-3.5" /> Commits (30d)</div>
-                    <div className="text-2xl font-bold text-[#0a3b2a]">{view.commits.filter((c) => !c.isBot).length}</div>
+                    <div className="text-2xl font-bold text-[var(--ink)]">{view.commits.filter((c) => !c.isBot).length}</div>
                     <div className="text-[11px] text-slate-400">+{view.commits.filter((c) => c.isBot).length} bot commits</div>
                 </Card>
                 <Card className="p-4">
                     <div className="text-xs text-slate-500 flex items-center gap-1"><GitPullRequest className="h-3.5 w-3.5" /> Pull Requests</div>
-                    <div className="text-2xl font-bold text-[#0a3b2a]">{view.pullRequests.length}</div>
+                    <div className="text-2xl font-bold text-[var(--ink)]">{view.pullRequests.length}</div>
                 </Card>
                 <Card className="p-4">
                     <div className="text-xs text-slate-500">Reviews</div>
-                    <div className="text-2xl font-bold text-[#0a3b2a]">{view.reviews.length}</div>
+                    <div className="text-2xl font-bold text-[var(--ink)]">{view.reviews.length}</div>
                 </Card>
                 <Card className="p-4">
                     <div className="text-xs text-slate-500">Today's status</div>
@@ -118,14 +118,14 @@ export default async function EmployeeWorkIntelligencePage({
 
             {/* Connected GitHub identities */}
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] mb-3">GitHub Identities</h2>
+                <h2 className="text-lg font-semibold text-[var(--ink)] mb-3">GitHub Identities</h2>
                 {view.accounts.length === 0 ? (
                     <p className="text-sm text-slate-500">No GitHub accounts connected.</p>
                 ) : (
                     <ul className="space-y-2 text-sm">
                         {view.accounts.map((a) => (
                             <li key={a.id} className="flex items-center gap-3 flex-wrap">
-                                <span className="font-medium text-[#0a3b2a]">@{a.githubUsername}</span>
+                                <span className="font-medium text-[var(--ink)]">@{a.githubUsername}</span>
                                 <Badge variant="outline">{a.status}</Badge>
                                 <Badge variant="secondary">{a.identitySource}</Badge>
                                 {a.isBot && <Badge variant="secondary">bot</Badge>}
@@ -140,7 +140,7 @@ export default async function EmployeeWorkIntelligencePage({
 
             {/* Task → code correlation */}
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] flex items-center gap-2 mb-3">
+                <h2 className="text-lg font-semibold text-[var(--ink)] flex items-center gap-2 mb-3">
                     <Link2 className="h-5 w-5" /> Tasks → Code Correlation
                 </h2>
                 {view.taskLinks.length === 0 ? (
@@ -153,7 +153,7 @@ export default async function EmployeeWorkIntelligencePage({
                     <ul className="divide-y divide-slate-50 text-sm">
                         {view.taskLinks.map((t) => (
                             <li key={t.id} className="py-2 flex items-center gap-2 flex-wrap">
-                                <span className="font-medium text-[#0a3b2a]">{t.taskTitle ?? 'Task'}</span>
+                                <span className="font-medium text-[var(--ink)]">{t.taskTitle ?? 'Task'}</span>
                                 {t.branchName && <Badge variant="secondary">{t.branchName}</Badge>}
                                 {t.commitId && <Badge variant="outline">commit</Badge>}
                                 {t.prId && <Badge variant="outline">PR</Badge>}
@@ -166,7 +166,7 @@ export default async function EmployeeWorkIntelligencePage({
 
             {/* Code changes */}
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] flex items-center gap-2 mb-3">
+                <h2 className="text-lg font-semibold text-[var(--ink)] flex items-center gap-2 mb-3">
                     <GitCommitHorizontal className="h-5 w-5" /> Code Changes (30d)
                 </h2>
                 {view.commits.length === 0 ? (
@@ -218,7 +218,7 @@ export default async function EmployeeWorkIntelligencePage({
 
             {/* Tests & CI */}
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] mb-3">Tests & CI</h2>
+                <h2 className="text-lg font-semibold text-[var(--ink)] mb-3">Tests & CI</h2>
                 {view.ciRuns.length === 0 ? (
                     <p className="text-sm text-slate-500">No CI runs recorded in the last 30 days.</p>
                 ) : (
@@ -240,7 +240,7 @@ export default async function EmployeeWorkIntelligencePage({
 
             {/* AI & automation */}
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] flex items-center gap-2 mb-3">
+                <h2 className="text-lg font-semibold text-[var(--ink)] flex items-center gap-2 mb-3">
                     <Sparkles className="h-5 w-5" /> AI & Automation
                 </h2>
                 {view.agentEvents.length === 0 ? (
@@ -265,7 +265,7 @@ export default async function EmployeeWorkIntelligencePage({
 
             {/* Anomalies */}
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] flex items-center gap-2 mb-3">
+                <h2 className="text-lg font-semibold text-[var(--ink)] flex items-center gap-2 mb-3">
                     <AlertTriangle className="h-5 w-5" /> Anomalies
                 </h2>
                 {view.anomalies.length === 0 ? (
@@ -294,7 +294,7 @@ export default async function EmployeeWorkIntelligencePage({
 
             {/* Timeline */}
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] mb-1">Work Timeline</h2>
+                <h2 className="text-lg font-semibold text-[var(--ink)] mb-1">Work Timeline</h2>
                 <p className="text-xs text-slate-400 mb-4">
                     Observed events only — gaps are gaps; HEMS does not claim continuous work.
                 </p>
@@ -324,7 +324,7 @@ export default async function EmployeeWorkIntelligencePage({
 
             {/* Evidence trail (reports) */}
             <Card className="p-6">
-                <h2 className="text-lg font-semibold text-[#14532d] flex items-center gap-2 mb-3">
+                <h2 className="text-lg font-semibold text-[var(--ink)] flex items-center gap-2 mb-3">
                     <ShieldCheck className="h-5 w-5" /> Daily Reports (audit trail)
                 </h2>
                 {view.reports.length === 0 ? (
