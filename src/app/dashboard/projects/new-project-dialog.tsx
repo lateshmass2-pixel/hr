@@ -68,22 +68,48 @@ export function NewProjectDialog() {
                             <Label htmlFor="title">Project Title</Label>
                             <Input id="title" name="title" required placeholder="e.g. Q1 Marketing Campaign" />
                         </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="status">Status</Label>
-                            <Select name="status" defaultValue="ACTIVE">
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Select status" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="ACTIVE">Active</SelectItem>
-                                    <SelectItem value="ON_HOLD">On Hold</SelectItem>
-                                    <SelectItem value="COMPLETED">Completed</SelectItem>
-                                </SelectContent>
-                            </Select>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="grid gap-2">
+                                <Label htmlFor="client_name">Client / Owner</Label>
+                                <Input id="client_name" name="client_name" placeholder="e.g. Baranov" />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="status">Status</Label>
+                                <Select name="status" defaultValue="ACTIVE">
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select status" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="ACTIVE">Active</SelectItem>
+                                        <SelectItem value="ON_HOLD">On Hold</SelectItem>
+                                        <SelectItem value="COMPLETED">Completed</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="grid gap-2">
+                                <Label htmlFor="tools">Tools / Platform</Label>
+                                <Input id="tools" name="tools" placeholder="e.g. Figma, Next.js" />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="budget">Budget</Label>
+                                <Input id="budget" name="budget" placeholder="e.g. $7,950 - $10,000" />
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="grid gap-2">
+                                <Label htmlFor="due_date">Due Date</Label>
+                                <Input id="due_date" name="due_date" type="date" />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="tags">Tags (comma-separated)</Label>
+                                <Input id="tags" name="tags" placeholder="Web Design, Branding" />
+                            </div>
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="due_date">Due Date</Label>
-                            <Input id="due_date" name="due_date" type="date" />
+                            <Label htmlFor="cover_image_url">Cover Image URL (Optional)</Label>
+                            <Input id="cover_image_url" name="cover_image_url" type="url" placeholder="https://..." />
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="description">Description (Optional)</Label>

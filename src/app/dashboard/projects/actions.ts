@@ -13,6 +13,12 @@ import { requireSession, requirePermissionFromSession } from "@/lib/auth/session
 import { getOrgDb, scopeClient } from "@/lib/db/tenant-scoped"
 import { createAuditLog } from '@/lib/audit'
 import { safeError } from '@/lib/security'
+import {
+    encodeProjectDescriptionWithMeta,
+    extractProjectMetadata,
+    normalizeTags,
+    sanitizeImageUrl,
+} from '@/lib/projects/metadata'
 
 // =============================================================================
 // Types
@@ -29,6 +35,11 @@ export type Project = {
     organization_id?: string
     team_lead_id?: string | null
     member_ids?: string[] | null
+    client_name?: string | null
+    cover_image_url?: string | null
+    tags?: string[] | null
+    tools?: string | null
+    budget?: string | null
 }
 
 export type Task = {
@@ -95,7 +106,7 @@ export async function getProjects(): Promise<Project[]> {
             return []
         }
 
-        return data as Project[]
+        return ((data ?? []) as Project[]).map((row) => extractProjectMetadata(row))
     } catch {
         return []
     }
@@ -125,7 +136,7 @@ export async function getProject(id: string): Promise<Project | null> {
             .eq('id', id)
             .single()
 
-        return data ?? null
+        return data ? extractProjectMetadata(data) : null
     } catch {
         return null
     }
@@ -236,15 +247,25 @@ export async function createProject(
         const db = await getOrgDb(session)
 
         // 2. Validate input
-        const title = formData.get('title') as string
-        const description = formData.get('description') as string
-        const status = formData.get('status') as string
-        const dateStr = formData.get('due_date') as string
-        const teamLeadId = formData.get('team_lead_id') as string // newly added
-        const memberIdsStr = formData.get('member_ids') as string // newly added
+        const title = (formData.get('title') as string | null) ?? ''
+        const description = (formData.get('description') as string | null)?.trim() || null
+        const status = (formData.get('status') as string | null) || 'ACTIVE'
+        const dateStr = formData.get('due_date') as string | null
+        const teamLeadId = formData.get('team_lead_id') as string | null
+        const memberIdsStr = formData.get('member_ids') as string | null
+        const clientName = (formData.get('client_name') as string | null)?.trim() || null
+        const rawCoverUrl = formData.get('cover_image_url') as string | null
+        const coverImageUrl = sanitizeImageUrl(rawCoverUrl) ?? null
+        const tags = normalizeTags(formData.get('tags'))
+        const tools = (formData.get('tools') as string | null)?.trim() || null
+        const budget = (formData.get('budget') as string | null)?.trim() || null
 
         if (!title || title.trim() === '') {
             return { error: 'Title is required' }
+        }
+
+        if (rawCoverUrl && rawCoverUrl.trim() !== '' && !coverImageUrl) {
+            return { error: 'Cover image URL must be a valid http(s) URL or relative path' }
         }
 
         const due_date = dateStr ? new Date(dateStr).toISOString() : null
@@ -253,25 +274,63 @@ export async function createProject(
             if (memberIdsStr) member_ids = JSON.parse(memberIdsStr)
         } catch(e) {}
 
-        // 3. Insert — organization_id is injected by the scoped client
-        const { data, error } = await db
+        const basePayload = {
+            title: title.trim(),
+            description,
+            status,
+            due_date,
+            created_by: session.userId,
+            team_lead_id: teamLeadId || null,
+            member_ids,
+        }
+
+        // 3. Insert — organization_id is injected by the scoped client.
+        // Try dedicated columns first; if migration 010 hasn't been applied on
+        // the database yet, fall back to storing card metadata safely without breaking creation.
+        let { data, error } = await db
             .from(PROJECTS_TABLE)
             .insert({
-                title: title.trim(),
-                description: description || null,
-                status: status || 'ACTIVE',
-                due_date,
-                created_by: session.userId,
-                team_lead_id: teamLeadId || null,
-                member_ids: member_ids,
+                ...basePayload,
+                client_name: clientName,
+                cover_image_url: coverImageUrl,
+                tags,
+                tools,
+                budget,
             })
             .select()
             .single<Project>()
 
-        if (error) {
-            console.error('Project create error:', error)
-            return { error: `Failed to create project: ${error.message}` }
+        if (
+            error &&
+            (error.code === '42703' ||
+                error.code === 'PGRST204' ||
+                /column .* does not exist|schema cache/i.test(error.message ?? ''))
+        ) {
+            const fallbackDesc = encodeProjectDescriptionWithMeta(description, {
+                clientName: clientName ?? undefined,
+                coverImageUrl: coverImageUrl ?? undefined,
+                tags,
+                tools: tools ?? undefined,
+                budget: budget ?? undefined,
+            })
+            const fallbackResult = await db
+                .from(PROJECTS_TABLE)
+                .insert({
+                    ...basePayload,
+                    description: fallbackDesc,
+                })
+                .select()
+                .single<Project>()
+            data = fallbackResult.data
+            error = fallbackResult.error
         }
+
+        if (error || !data) {
+            console.error('Project create error:', error)
+            return { error: `Failed to create project: ${error?.message ?? 'Unknown error'}` }
+        }
+
+        const normalizedProject = extractProjectMetadata(data)
 
         // 4. Audit log
         await createAuditLog({
@@ -279,12 +338,12 @@ export async function createProject(
             actorId: session.userId,
             action: 'project.create',
             entityType: 'project',
-            entityId: data.id,
+            entityId: normalizedProject.id,
             changes: { after: { title, status } },
         })
 
         revalidatePath('/dashboard/projects')
-        return { success: true, message: 'Success', project: data }
+        return { success: true, message: 'Success', project: normalizedProject }
     } catch (error) {
         return safeError(error) as ActionResult
     }

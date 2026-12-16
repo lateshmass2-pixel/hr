@@ -116,6 +116,11 @@ export const CreateProjectSchema = z.object({
     due_date: z.string().optional(),
     team_lead_id: z.string().uuid().optional(),
     member_ids: z.array(z.string().uuid()).default([]),
+    client_name: z.string().max(120).optional(),
+    cover_image_url: z.string().max(1500000).optional(),
+    tags: z.array(z.string().max(40)).default([]),
+    tools: z.string().max(200).optional(),
+    budget: z.string().max(100).optional(),
 });
 
 // =============================================================================

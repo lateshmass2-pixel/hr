@@ -353,9 +353,15 @@ export function HemsProvider({ children }: { children: ReactNode }) {
                     status: p.status || 'ACTIVE',
                     progress: p.progress || 0,
                     deadline: p.deadline || p.due_date || p.end_date || "",
+                    createdAt: p.created_at || p.createdAt || undefined,
                     activityLog: [],
                     teamLeadId: p.team_lead_id || p.teamLeadId || "",
-                    memberIds: p.member_ids || p.memberIds || []
+                    memberIds: p.member_ids || p.memberIds || [],
+                    clientName: p.client_name || p.clientName || undefined,
+                    coverImageUrl: p.cover_image_url || p.coverImageUrl || undefined,
+                    tags: Array.isArray(p.tags) ? p.tags : [],
+                    tools: p.tools || undefined,
+                    budget: p.budget || undefined,
                 }))
                 newData.projects = projects
                 console.log(`[HemsContext] Loaded ${projects.length} projects`)
@@ -441,6 +447,11 @@ export function HemsProvider({ children }: { children: ReactNode }) {
             if (project.deadline) formData.append('due_date', project.deadline)
             if (project.teamLeadId) formData.append('team_lead_id', project.teamLeadId)
             if (project.memberIds) formData.append('member_ids', JSON.stringify(project.memberIds))
+            if (project.clientName) formData.append('client_name', project.clientName)
+            if (project.coverImageUrl) formData.append('cover_image_url', project.coverImageUrl)
+            if (project.tags && project.tags.length > 0) formData.append('tags', JSON.stringify(project.tags))
+            if (project.tools) formData.append('tools', project.tools)
+            if (project.budget) formData.append('budget', project.budget)
 
             const result = await createProjectAction({}, formData)
             if (result.project) {
@@ -496,12 +507,19 @@ export function HemsProvider({ children }: { children: ReactNode }) {
             setData(prev => ({ ...prev, teams: [...prev.teams, newTeam] }))
         },
         addTask: async (task: Omit<Task, "id">) => {
-            const { data: dbTask, error } = await supabase.from('tasks').insert({
+            const dbStatusMap: Record<TaskStatus, string> = {
+                "To Do": "TODO",
+                "In Progress": "IN_PROGRESS",
+                "Review": "REVIEW",
+                "Done": "DONE",
+            }
+            const { data: dbTask } = await supabase.from('tasks').insert({
                 title: task.title,
                 project_id: task.projectId,
-                assignee_id: task.assigneeId,
-                status: 'TODO',
-                priority: task.priority
+                assignee_id: task.assigneeId || null,
+                status: dbStatusMap[task.status] ?? 'TODO',
+                priority: task.priority,
+                due_date: task.dueDate ? new Date(task.dueDate).toISOString() : null,
             }).select().single()
             if (dbTask) {
                 const newTask: Task = { ...task, id: dbTask.id }

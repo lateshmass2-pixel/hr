@@ -91,9 +91,15 @@ export interface Project {
     status: 'ACTIVE' | 'ON_HOLD' | 'COMPLETED'
     progress: number
     deadline: string
+    createdAt?: string
     activityLog: Activity[]
     teamLeadId: string
     memberIds: string[]
+    clientName?: string
+    coverImageUrl?: string
+    tags?: string[]
+    tools?: string
+    budget?: string
 }
 
 // ============================================================================

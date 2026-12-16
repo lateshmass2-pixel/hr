@@ -1,6 +1,5 @@
 'use client'
 
-import type { Project } from '@/types/hems'
 import Link from 'next/link'
 import {
     Clock, ArrowRight, CheckCircle2,
@@ -10,6 +9,7 @@ import { useHems } from '@/context/HemsContext'
 import { format, isPast, isToday, addDays } from 'date-fns'
 import { cn } from '@/lib/utils'
 import { TaskVelocityChart } from './TaskVelocityChart'
+import { ProjectCard } from '@/app/dashboard/projects/project-card'
 import { PageContainer } from '@/components/layout/PageContainer'
 import { PageHero } from '@/components/layout/PageHero'
 import { Card } from '@/components/ui/card'
@@ -185,70 +185,5 @@ export function PersonalDashboard() {
                 <SquadSection className="pt-2" />
             </div>
         </PageContainer>
-    )
-}
-
-function ProjectCard({ project }: { project: Project }) {
-    const { users, tasks } = useHems()
-    const projectTasks = tasks.filter(t => t.projectId === project.id)
-    const completedTasks = projectTasks.filter(t => t.status === 'Done').length
-    const lead = users.find(u => u.id === project.teamLeadId)
-
-    return (
-        <Link href={`/dashboard/projects/${project.id}`}>
-            <Card className="p-5 h-full flex flex-col justify-between group" elevated>
-                <div>
-                    <div className="flex items-start justify-between mb-3">
-                        <span className={cn(
-                            "px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide border border-[var(--hairline)]",
-                            project.status === 'ACTIVE' ? "bg-[#0075de]/10 text-[#0075de]" :
-                                project.status === 'COMPLETED' ? "bg-[#1aae39]/10 text-[#1aae39]" :
-                                    "bg-[var(--bg-canvas-soft)] text-[var(--ink-muted)]"
-                        )}>
-                            {project.status}
-                        </span>
-                    </div>
-
-                    <h3 className="font-semibold text-[var(--ink)] group-hover:text-[#0075de] transition-colors mb-1">
-                        {project.title}
-                    </h3>
-                    <p className="text-xs text-[var(--ink-muted)] line-clamp-2 mb-4">
-                        {project.description}
-                    </p>
-                </div>
-
-                <div>
-                    <div className="space-y-1.5 mb-4">
-                        <div className="flex justify-between text-xs">
-                            <span className="text-[var(--ink-muted)]">Progress</span>
-                            <span className="font-semibold text-[var(--ink)]">{completedTasks}/{projectTasks.length} tasks</span>
-                        </div>
-                        <div className="h-1.5 bg-[var(--bg-canvas-soft)] rounded-full overflow-hidden">
-                            <div
-                                className="h-full bg-[#0075de] rounded-full transition-all"
-                                style={{ width: `${projectTasks.length > 0 ? (completedTasks / projectTasks.length) * 100 : 0}%` }}
-                            />
-                        </div>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-3 border-t border-[var(--hairline)]">
-                        <div className="flex items-center gap-2">
-                            {lead?.avatar ? (
-                                <img src={lead.avatar} className="w-6 h-6 rounded-full object-cover" alt="" />
-                            ) : (
-                                <div className="w-6 h-6 rounded-full bg-[var(--bg-canvas-soft)] border border-[var(--hairline)] flex items-center justify-center text-[10px] font-bold text-[var(--ink)]">
-                                    {((lead as any)?.full_name || lead?.name || "??").substring(0, 2).toUpperCase()}
-                                </div>
-                            )}
-                            <span className="text-xs text-[var(--ink-muted)] truncate max-w-[100px]">{(lead as any)?.full_name || lead?.name}</span>
-                        </div>
-                        <div className="flex items-center gap-1 text-xs text-[var(--ink-faint)]">
-                            <Calendar size={12} />
-                            {project.deadline ? format(new Date(project.deadline), "MMM d") : 'No Date'}
-                        </div>
-                    </div>
-                </div>
-            </Card>
-        </Link>
     )
 }

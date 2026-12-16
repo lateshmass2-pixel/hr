@@ -37,6 +37,11 @@ export interface ProjectRecord {
   deadline: string;
   team_lead_id: string;
   member_ids: string[] | null;
+  client_name?: string | null;
+  cover_image_url?: string | null;
+  tags?: string[] | null;
+  tools?: string | null;
+  budget?: string | null;
   created_at: string;
 }
 
