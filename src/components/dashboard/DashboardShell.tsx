@@ -77,10 +77,10 @@ const WORK_TOP_ITEMS: NavLeaf[] = [
 
 const WORK_GIT_SUBITEMS: NavLeaf[] = [
     { href: '/dashboard/work-intelligence/git-activity', label: 'Git Activity', icon: <GitBranch size={15} strokeWidth={1.75} />, minRole: 'employee' },
-    { href: '/dashboard/work-intelligence/timeline', label: 'Work Timeline', icon: <BarChart3 size={15} strokeWidth={1.75} />, minRole: 'employee' },
-    { href: '/dashboard/work-intelligence/authenticity', label: 'Work Authenticity', icon: <ShieldCheck size={15} strokeWidth={1.75} />, minRole: 'employee' },
-    { href: '/dashboard/work-intelligence/ai-automation', label: 'AI & Automation', icon: <Sparkles size={15} strokeWidth={1.75} />, minRole: 'employee' },
-    { href: '/dashboard/work-intelligence/anomalies', label: 'Anomalies', icon: <AlertTriangle size={15} strokeWidth={1.75} />, minRole: 'employee' },
+    { href: '/dashboard/work-intelligence/timeline', label: 'Work Timeline', icon: <BarChart3 size={15} strokeWidth={1.75} />, minRole: 'manager' },
+    { href: '/dashboard/work-intelligence/authenticity', label: 'Work Authenticity', icon: <ShieldCheck size={15} strokeWidth={1.75} />, minRole: 'manager' },
+    { href: '/dashboard/work-intelligence/ai-automation', label: 'AI & Automation', icon: <Sparkles size={15} strokeWidth={1.75} />, minRole: 'manager' },
+    { href: '/dashboard/work-intelligence/anomalies', label: 'Anomalies', icon: <AlertTriangle size={15} strokeWidth={1.75} />, minRole: 'manager' },
 ]
 
 export function DashboardShell({
@@ -140,15 +140,24 @@ export function DashboardShell({
         [userRole]
     )
 
+    const visibleWorkTop = useMemo(
+        () => WORK_TOP_ITEMS.filter((item) => isRoleAtLeast(userRole, item.minRole)),
+        [userRole]
+    )
+    const visibleGitSubitems = useMemo(
+        () => WORK_GIT_SUBITEMS.filter((item) => isRoleAtLeast(userRole, item.minRole)),
+        [userRole]
+    )
+
     const allNavItems = useMemo(
         () => [
             ...visibleWorkspace,
             ...visiblePeople,
-            ...WORK_TOP_ITEMS,
-            ...WORK_GIT_SUBITEMS,
+            ...visibleWorkTop,
+            ...visibleGitSubitems,
             { href: '/dashboard/settings', label: 'Settings & Appearance', icon: <Settings size={16} />, minRole: 'employee' as OrgRole },
         ],
-        [visibleWorkspace, visiblePeople]
+        [visibleWorkspace, visiblePeople, visibleWorkTop, visibleGitSubitems]
     )
 
     const filteredCommandItems = useMemo(() => {
@@ -330,10 +339,10 @@ export function DashboardShell({
                         </div>
                     )}
                     <div className="space-y-0.5">
-                        {WORK_TOP_ITEMS.map((item) => renderNavLink(item, compact))}
+                        {visibleWorkTop.map((item) => renderNavLink(item, compact))}
 
-                        {/* Collapsible Git Activity / Intelligence tree matching reference screenshot */}
-                        {!compact ? (
+                        {/* Collapsible Git Activity / Intelligence tree for managers; direct link for employees */}
+                        {!compact && visibleGitSubitems.length > 1 ? (
                             <div>
                                 <button
                                     type="button"
@@ -386,14 +395,14 @@ export function DashboardShell({
                                                     isDarkSidebar ? 'border-[#2f2f2f]' : 'border-[#e6e6e6]'
                                                 )}
                                             >
-                                                {WORK_GIT_SUBITEMS.map((sub) => renderNavLink(sub, false))}
+                                                {visibleGitSubitems.map((sub) => renderNavLink(sub, false))}
                                             </motion.div>
                                         </motion.div>
                                     )}
                                 </AnimatePresence>
                             </div>
                         ) : (
-                            renderNavLink(WORK_GIT_SUBITEMS[0], true)
+                            visibleGitSubitems.length > 0 && renderNavLink(visibleGitSubitems[0], compact)
                         )}
                     </div>
                 </div>

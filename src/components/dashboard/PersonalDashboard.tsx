@@ -45,7 +45,7 @@ export function PersonalDashboard() {
                 variant="night"
                 eyebrow={currentUser.jobTitle || 'Workspace Member'}
                 title="Welcome Back"
-                subtitle={`${pendingTasks} tasks pending in your queue`}
+                subtitle={`${currentUser.jobTitle || 'Core Engineering'} • ${pendingTasks} tasks pending in your queue`}
                 action={
                     <div className="flex items-center gap-2.5">
                         <div className="flex items-center gap-1.5 bg-white/15 text-white px-3.5 py-1.5 rounded-full text-xs font-semibold">

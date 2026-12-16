@@ -21,6 +21,7 @@ export default async function TimelinePage({
     const supabase = await createClient()
     const adminSupabase = await createAdminClient()
     const isManager = isRoleAtLeast(session.role, 'manager')
+    if (!isManager) redirect('/dashboard/work-intelligence/git-activity')
 
     let employeeId: string | undefined
     let employeeName = 'Your work'

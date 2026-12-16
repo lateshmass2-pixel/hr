@@ -7,12 +7,14 @@ import { PageContainer } from '@/components/layout/PageContainer'
 import { PageHero } from '@/components/layout/PageHero'
 import { WorkIntelligenceNav } from '../nav'
 import { Sparkles, Bot } from 'lucide-react'
+import { isRoleAtLeast } from '@/lib/rbac/types'
 
 export default async function AiAutomationPage() {
     const session = await getSession()
     if (!session) redirect('/login')
 
     const supabase = await createClient()
+    if (!isRoleAtLeast(session.role, 'manager')) redirect('/dashboard/work-intelligence/git-activity')
 
     const [{ data: agentEvents }, { data: automationEvents }] = await Promise.all([
         supabase

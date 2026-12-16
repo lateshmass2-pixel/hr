@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 
-const ITEMS = [
+const MANAGER_ITEMS = [
     { href: '/dashboard/work-intelligence', label: 'Overview' },
     { href: '/dashboard/work-intelligence/daily', label: 'Daily Work' },
     { href: '/dashboard/work-intelligence/git-activity', label: 'Git Activity' },
@@ -14,12 +14,19 @@ const ITEMS = [
     { href: '/dashboard/work-intelligence/anomalies', label: 'Anomalies' },
 ]
 
-export function WorkIntelligenceNav() {
+const EMPLOYEE_ITEMS = [
+    { href: '/dashboard/work-intelligence', label: 'Overview' },
+    { href: '/dashboard/work-intelligence/daily', label: 'Daily Work' },
+    { href: '/dashboard/work-intelligence/git-activity', label: 'Project Git Activity' },
+]
+
+export function WorkIntelligenceNav({ manager = true }: { manager?: boolean }) {
     const pathname = usePathname()
+    const visibleItems = manager ? MANAGER_ITEMS : EMPLOYEE_ITEMS
 
     return (
         <nav className="flex flex-wrap gap-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--bg-surface)] p-1 text-xs" aria-label="Work Intelligence sections">
-            {ITEMS.map((item) => {
+            {visibleItems.map((item) => {
                 const active = pathname === item.href
                 return (
                     <Link

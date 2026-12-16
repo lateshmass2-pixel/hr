@@ -7,6 +7,15 @@ import { PageContainer } from '@/components/layout/PageContainer'
 import { PageHero } from '@/components/layout/PageHero'
 import { WorkIntelligenceNav } from '../nav'
 import { CheckCircle2, XCircle, Bot, Sparkles } from 'lucide-react'
+import { isRoleAtLeast } from '@/lib/rbac/types'
+
+// =============================================================================
+// Daily Work — /dashboard/work-intelligence/daily
+// =============================================================================
+// Per-employee daily work report (spec §17). Employees see their own
+// report for a chosen date (default today); managers see a roster of the
+// org's latest reports and can open any employee's day.
+// =============================================================================
 
 function fmtDate(iso: string): string {
     return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
@@ -28,13 +37,17 @@ export default async function DailyWorkPage({
 }) {
     const session = await getSession()
     if (!session) redirect('/login')
+    const isManager = isRoleAtLeast(session.role, 'manager')
 
     const params = await searchParams
     const date = params.date ?? new Date().toISOString().slice(0, 10)
     const adminSupabase = await createAdminClient()
     const supabase = await createClient()
 
-    let employeeId = params.employeeId
+    // Resolve target employee.
+    // Employees can only view their own report — ignore any employeeId param.
+    // Managers can view any employee via ?employeeId=...
+    let employeeId: string | undefined = undefined
     let employeeName = 'You'
     const { data: myEmployee } = await adminSupabase
         .from('org_employees')
@@ -43,14 +56,15 @@ export default async function DailyWorkPage({
         .eq('user_id', session.userId)
         .maybeSingle()
 
-    if (employeeId) {
+    if (isManager && params.employeeId) {
         const { data: emp } = await adminSupabase
             .from('org_employees')
             .select('id, full_name')
             .eq('organization_id', session.organizationId)
-            .eq('id', employeeId)
+            .eq('id', params.employeeId)
             .maybeSingle()
         if (!emp) redirect('/dashboard/work-intelligence/daily')
+        employeeId = emp.id
         employeeName = emp.full_name
     } else if (myEmployee) {
         employeeId = myEmployee.id
@@ -58,7 +72,7 @@ export default async function DailyWorkPage({
     } else {
         return (
             <PageContainer>
-                <PageHero eyebrow="Work Intelligence" title="Daily Work Report" action={<WorkIntelligenceNav />} />
+                <PageHero eyebrow="Work Intelligence" title="Daily Work Report" action={<WorkIntelligenceNav manager={isManager} />} />
                 <Card className="p-8 text-center">
                     <h2 className="text-lg font-semibold text-[var(--ink)] mb-2">Employee Profile Not Linked</h2>
                     <p className="text-sm text-[var(--ink-muted)] max-w-md mx-auto">
@@ -77,12 +91,15 @@ export default async function DailyWorkPage({
         .eq('report_date', date)
         .maybeSingle()
 
-    const { data: recentReports } = await supabase
-        .from('daily_work_reports')
-        .select('id, employee_id, report_date, authenticity_status, commit_count, pr_count, org_employees(full_name)')
-        .eq('organization_id', session.organizationId)
-        .order('report_date', { ascending: false })
-        .limit(10)
+    // Roster of recent reports (managers only)
+    const { data: recentReports } = isManager
+        ? await supabase
+            .from('daily_work_reports')
+            .select('id, employee_id, report_date, authenticity_status, commit_count, pr_count, org_employees(full_name)')
+            .eq('organization_id', session.organizationId)
+            .order('report_date', { ascending: false })
+            .limit(10)
+        : { data: [] }
 
     return (
         <PageContainer>
@@ -90,7 +107,7 @@ export default async function DailyWorkPage({
                 eyebrow="Work Intelligence"
                 title="Daily Work"
                 subtitle={`${employeeName} — ${fmtDate(date)}`}
-                action={<WorkIntelligenceNav />}
+                action={<WorkIntelligenceNav manager={isManager} />}
             />
 
             <Card className="p-6 space-y-5">
@@ -104,7 +121,7 @@ export default async function DailyWorkPage({
                         </p>
                     </div>
                     <form method="GET" className="flex items-center gap-2">
-                        {params.employeeId && (
+                        {isManager && params.employeeId && (
                             <input type="hidden" name="employeeId" value={params.employeeId} />
                         )}
                         <input
