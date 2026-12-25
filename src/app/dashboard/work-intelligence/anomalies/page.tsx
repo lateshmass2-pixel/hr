@@ -4,8 +4,6 @@ import { redirect } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { PageContainer } from '@/components/layout/PageContainer'
-import { PageHero } from '@/components/layout/PageHero'
-import { WorkIntelligenceNav } from '../nav'
 import { isRoleAtLeast } from '@/lib/rbac/types'
 
 const STATUS_STYLES: Record<string, string> = {
@@ -50,13 +48,6 @@ export default async function AnomaliesPage() {
 
     return (
         <PageContainer>
-            <PageHero
-                eyebrow="Work Intelligence"
-                title="Anomalies"
-                subtitle="Statistical activity patterns flagged for neutral review."
-                action={<WorkIntelligenceNav />}
-            />
-
             <Card className="p-6">
                 {!anomalies || anomalies.length === 0 ? (
                     <p className="text-sm text-[var(--ink-muted)] py-4">

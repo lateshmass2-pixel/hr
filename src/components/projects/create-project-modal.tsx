@@ -63,9 +63,24 @@ async function compressCoverFile(file: File): Promise<string> {
     })
 }
 
-export default function CreateProjectModal() {
+interface CreateProjectModalProps {
+    open?: boolean
+    onOpenChange?: (open: boolean) => void
+    hideTrigger?: boolean
+}
+
+export default function CreateProjectModal({
+    open: controlledOpen,
+    onOpenChange: controlledOnOpenChange,
+    hideTrigger = false,
+}: CreateProjectModalProps = {}) {
     const { addProject, addTask, users } = useHems()
-    const [open, setOpen] = useState(false)
+    const [internalOpen, setInternalOpen] = useState(false)
+    const open = controlledOpen !== undefined ? controlledOpen : internalOpen
+    const setOpen = (next: boolean) => {
+        if (controlledOnOpenChange) controlledOnOpenChange(next)
+        else setInternalOpen(next)
+    }
     const [submitting, setSubmitting] = useState(false)
 
     const [title, setTitle] = useState("")
@@ -208,11 +223,13 @@ export default function CreateProjectModal() {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button variant="pill" size="sm">
-                    <Plus size={15} /> New Project
-                </Button>
-            </DialogTrigger>
+            {!hideTrigger && (
+                <DialogTrigger asChild>
+                    <Button variant="pill" size="sm">
+                        <Plus size={15} /> New Project
+                    </Button>
+                </DialogTrigger>
+            )}
 
             <DialogContent className="max-w-lg p-0 overflow-hidden gap-0">
                 <DialogTitle className="sr-only">Create Project</DialogTitle>

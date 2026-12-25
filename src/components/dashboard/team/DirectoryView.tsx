@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button"
 import { motion, AnimatePresence } from "framer-motion"
 
 export function DirectoryView() {
-    const { employees, projects, addEmployee, users, data } = useHems()
+    const { employees, projects, users, data } = useHems()
     const [searchTerm, setSearchTerm] = useState("")
     const [viewMode, setViewMode] = useState<"projects" | "available">("projects")
 
@@ -95,30 +95,6 @@ export function DirectoryView() {
 
     return (
         <div className="space-y-7 pb-12">
-            <PageHero
-                eyebrow="People"
-                title="Team Directory & Squads"
-                subtitle="Manage project allocations and monitor employee deployment across the organization."
-                action={
-                    <Button
-                        variant="pill"
-                        onClick={() => {
-                            addEmployee({
-                                full_name: "New Specialist",
-                                email: `specialist.${Date.now()}@company.com`,
-                                position: "Technical Architect",
-                                department: "Engineering",
-                                status: "Active",
-                                created_at: new Date().toISOString(),
-                            })
-                        }}
-                    >
-                        <Plus size={16} />
-                        Add Talent
-                    </Button>
-                }
-            />
-
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <StatCard title="Active Squads" value={squads.length} icon={FolderKanban} tint="bg-[#62aef0]/15 text-[#0075de]" />
                 <StatCard title="Assigned Personnel" value={assignedCount} icon={UserCheck} tint="bg-[#2a9d99]/15 text-[#2a9d99]" />

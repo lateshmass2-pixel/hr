@@ -4,8 +4,6 @@ import { redirect } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { PageContainer } from '@/components/layout/PageContainer'
-import { PageHero } from '@/components/layout/PageHero'
-import { WorkIntelligenceNav } from '../nav'
 import { buildTimeline } from '@/lib/work-intelligence/timeline'
 import { isRoleAtLeast } from '@/lib/rbac/types'
 
@@ -56,13 +54,6 @@ export default async function TimelinePage({
 
     return (
         <PageContainer>
-            <PageHero
-                eyebrow="Work Intelligence"
-                title="Work Timeline"
-                subtitle="Observed, timestamped events from GitHub."
-                action={<WorkIntelligenceNav />}
-            />
-
             <Card className="p-6">
                 <h2 className="text-base font-semibold text-[var(--ink)] mb-1">{employeeName}</h2>
                 <p className="text-xs text-[var(--ink-faint)] mb-5">

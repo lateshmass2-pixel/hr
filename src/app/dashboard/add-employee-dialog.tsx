@@ -15,8 +15,23 @@ import { Label } from "@/components/ui/label"
 import { UserPlus, Upload, Loader2, CheckCircle2, Mail, User, Briefcase } from "lucide-react"
 import { createEmployeeAccount } from "@/app/actions/onboarding"
 
-export function AddEmployeeDialog() {
-    const [isOpen, setIsOpen] = useState(false)
+interface AddEmployeeDialogProps {
+    open?: boolean
+    onOpenChange?: (open: boolean) => void
+    hideTrigger?: boolean
+}
+
+export function AddEmployeeDialog({
+    open: controlledOpen,
+    onOpenChange: controlledOnOpenChange,
+    hideTrigger = false,
+}: AddEmployeeDialogProps = {}) {
+    const [internalOpen, setInternalOpen] = useState(false)
+    const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen
+    const setIsOpen = (next: boolean) => {
+        if (controlledOnOpenChange) controlledOnOpenChange(next)
+        else setInternalOpen(next)
+    }
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [result, setResult] = useState<{ success: boolean; message: string } | null>(null)
 
@@ -76,11 +91,13 @@ export function AddEmployeeDialog() {
             setIsOpen(open)
             if (!open) resetDialog()
         }}>
-            <DialogTrigger asChild>
-                <Button variant="outline">
-                    <UserPlus className="mr-2 h-4 w-4" /> Add Employee
-                </Button>
-            </DialogTrigger>
+            {!hideTrigger && (
+                <DialogTrigger asChild>
+                    <Button variant="outline">
+                        <UserPlus className="mr-2 h-4 w-4" /> Add Employee
+                    </Button>
+                </DialogTrigger>
+            )}
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">

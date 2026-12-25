@@ -5,13 +5,11 @@ import Link from 'next/link'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { PageContainer } from '@/components/layout/PageContainer'
-import { PageHero } from '@/components/layout/PageHero'
 import {
     getWorkIntelligenceOverview,
     getEmployeeGitSummaries,
     getTodayActivityFeed,
 } from '@/lib/work-intelligence/queries'
-import { WorkIntelligenceNav } from './nav'
 import { isRoleAtLeast } from '@/lib/rbac/types'
 import { Activity, GitCommitHorizontal, GitPullRequest, ShieldCheck, AlertTriangle, Bot, Sparkles } from 'lucide-react'
 
@@ -131,13 +129,6 @@ export default async function WorkIntelligencePage() {
 
         return (
             <PageContainer>
-                <PageHero
-                    eyebrow="Work Intelligence"
-                    title="My Work Overview"
-                    subtitle="Your personal code contributions — commits and pull requests you have pushed."
-                    action={<WorkIntelligenceNav manager={false} />}
-                />
-
                 {/* Personal metric cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <Card className="p-5" elevated>
@@ -240,13 +231,6 @@ export default async function WorkIntelligencePage() {
 
     return (
         <PageContainer>
-            <PageHero
-                eyebrow="Work Intelligence"
-                title="Work Intelligence"
-                subtitle="Verifiable engineering evidence from GitHub — commits, reviews, CI, and task correlation."
-                action={<WorkIntelligenceNav manager={isManager} />}
-            />
-
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <Card className="p-5" elevated>
                     <div className="flex items-center gap-2 text-xs font-medium text-[var(--ink-muted)]">

@@ -4,8 +4,6 @@ import { redirect } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { PageContainer } from '@/components/layout/PageContainer'
-import { PageHero } from '@/components/layout/PageHero'
-import { WorkIntelligenceNav } from '../nav'
 import { CheckCircle2, XCircle, Bot, Sparkles } from 'lucide-react'
 import { isRoleAtLeast } from '@/lib/rbac/types'
 
@@ -72,7 +70,6 @@ export default async function DailyWorkPage({
     } else {
         return (
             <PageContainer>
-                <PageHero eyebrow="Work Intelligence" title="Daily Work Report" action={<WorkIntelligenceNav manager={isManager} />} />
                 <Card className="p-8 text-center">
                     <h2 className="text-lg font-semibold text-[var(--ink)] mb-2">Employee Profile Not Linked</h2>
                     <p className="text-sm text-[var(--ink-muted)] max-w-md mx-auto">
@@ -103,13 +100,6 @@ export default async function DailyWorkPage({
 
     return (
         <PageContainer>
-            <PageHero
-                eyebrow="Work Intelligence"
-                title="Daily Work"
-                subtitle={`${employeeName} — ${fmtDate(date)}`}
-                action={<WorkIntelligenceNav manager={isManager} />}
-            />
-
             <Card className="p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>

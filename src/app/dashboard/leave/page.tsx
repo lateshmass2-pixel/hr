@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-    Clock, ChevronLeft, ChevronRight, Plus, Filter,
+    Clock, ChevronLeft, ChevronRight,
     CheckCircle2, PartyPopper, Thermometer
 } from "lucide-react"
 import { useHems } from "@/context/HemsContext"
@@ -13,12 +13,11 @@ import {
     isSameDay, addMonths, subMonths, getDay, isToday, areIntervalsOverlapping
 } from "date-fns"
 import { PageContainer } from "@/components/layout/PageContainer"
-import { PageHero } from "@/components/layout/PageHero"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
 export default function LeavePage() {
-    const { leaves, employees, addLeave, currentUser } = useHems()
+    const { leaves, employees, currentUser } = useHems()
     const [activeTab, setActiveTab] = useState<"calendar" | "requested" | "balances">("calendar")
     const [currentDate, setCurrentDate] = useState(new Date(2026, 0, 1))
 
@@ -152,42 +151,6 @@ export default function LeavePage() {
 
     return (
         <PageContainer>
-            <PageHero
-                eyebrow="People"
-                title="Leave Management"
-                subtitle="Track employee leave, approve requests, and manage workforce availability."
-                action={
-                    <div className="flex items-center gap-2.5">
-                        <Button variant="utility" size="sm">
-                            <Filter size={14} />
-                            Filter
-                        </Button>
-                        {currentUser?.globalRole !== 'HR_ADMIN' && (
-                            <Button
-                                variant="pill"
-                                size="sm"
-                                onClick={() => {
-                                    const randomEmployee = employees[Math.floor(Math.random() * employees.length)]
-                                    if (randomEmployee) {
-                                        const date = new Date(2026, 0, Math.floor(Math.random() * 28) + 1).toISOString().split('T')[0]
-                                        addLeave({
-                                            user_id: randomEmployee.id,
-                                            type: Math.random() > 0.5 ? 'Sick' : 'Annual',
-                                            start_date: date,
-                                            end_date: date,
-                                            status: 'approved'
-                                        })
-                                    }
-                                }}
-                            >
-                                <Plus size={15} />
-                                Request Leave
-                            </Button>
-                        )}
-                    </div>
-                }
-            />
-
             <div className="inline-flex bg-[var(--bg-surface)] p-1 rounded-[8px] border border-[var(--hairline)] w-fit">
                 {(currentUser?.globalRole === 'HR_ADMIN' ? [
                     { id: 'calendar', label: 'Calendar' },

@@ -4,8 +4,6 @@ import { redirect } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { PageContainer } from '@/components/layout/PageContainer'
-import { PageHero } from '@/components/layout/PageHero'
-import { WorkIntelligenceNav } from '../nav'
 import { Sparkles, Bot } from 'lucide-react'
 import { isRoleAtLeast } from '@/lib/rbac/types'
 
@@ -40,13 +38,6 @@ export default async function AiAutomationPage() {
 
     return (
         <PageContainer>
-            <PageHero
-                eyebrow="Work Intelligence"
-                title="AI & Automation"
-                subtitle="Explicit provenance from co-author trailers, GitHub Apps, and bot accounts."
-                action={<WorkIntelligenceNav />}
-            />
-
             <Card className="p-6">
                 <h2 className="text-base font-semibold text-[var(--ink)] flex items-center gap-2 mb-3">
                     <Sparkles className="h-4 w-4 text-[#0075de]" /> AI Agent Activity

@@ -1,7 +1,6 @@
 'use client'
 
 import { useRouter } from "next/navigation"
-import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
 import {
     DropdownMenu,
@@ -15,10 +14,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { LogOut, Palette, Settings } from "lucide-react"
 import { useState, useEffect } from "react"
+import { useTheme } from "@/context/ThemeContext"
 
 export function UserNav() {
     const router = useRouter()
     const supabase = createClient()
+    const { openSettings } = useTheme()
     const [userEmail, setUserEmail] = useState<string | null>(null)
     const [userName, setUserName] = useState<string | null>(null)
 
@@ -67,17 +68,19 @@ export function UserNav() {
                     </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild className="cursor-pointer">
-                    <Link href="/dashboard/settings?tab=appearance" className="flex items-center">
-                        <Palette className="mr-2 h-4 w-4 text-[var(--ink-muted)]" />
-                        <span>Appearance & Theme</span>
-                    </Link>
+                <DropdownMenuItem
+                    className="cursor-pointer flex items-center"
+                    onClick={() => openSettings('appearance')}
+                >
+                    <Palette className="mr-2 h-4 w-4 text-[var(--ink-muted)]" />
+                    <span>Appearance &amp; Theme</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className="cursor-pointer">
-                    <Link href="/dashboard/settings" className="flex items-center">
-                        <Settings className="mr-2 h-4 w-4 text-[var(--ink-muted)]" />
-                        <span>Settings</span>
-                    </Link>
+                <DropdownMenuItem
+                    className="cursor-pointer flex items-center"
+                    onClick={() => openSettings('profile')}
+                >
+                    <Settings className="mr-2 h-4 w-4 text-[var(--ink-muted)]" />
+                    <span>Settings</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem

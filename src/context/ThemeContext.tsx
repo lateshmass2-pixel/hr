@@ -6,6 +6,7 @@ export type ThemeMode = 'light' | 'dark' | 'system'
 export type SidebarTheme = 'match' | 'dark'
 export type PageWidth = 'standard' | 'full'
 export type InterfaceDensity = 'comfortable' | 'compact'
+export type SettingsTab = 'appearance' | 'sidebar' | 'profile' | 'notifications' | 'security' | 'billing'
 
 export interface UiPreferences {
     themeMode: ThemeMode
@@ -38,6 +39,11 @@ interface ThemeContextValue extends UiPreferences {
     setDensity: (density: InterfaceDensity) => void
     setStickerAccents: (enabled: boolean) => void
     resetPreferences: () => void
+    settingsOpen: boolean
+    settingsTab: SettingsTab
+    setSettingsOpen: (open: boolean) => void
+    setSettingsTab: (tab: SettingsTab) => void
+    openSettings: (tab?: SettingsTab) => void
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined)
@@ -51,6 +57,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const [prefs, setPrefs] = useState<UiPreferences>(DEFAULT_PREFS)
     const [systemTheme, setSystemTheme] = useState<'light' | 'dark'>('light')
     const [mounted, setMounted] = useState(false)
+    const [settingsOpen, setSettingsOpen] = useState(false)
+    const [settingsTab, setSettingsTab] = useState<SettingsTab>('appearance')
 
     // Load saved preferences once on mount
     useEffect(() => {
@@ -118,6 +126,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setPrefs(DEFAULT_PREFS)
     }, [])
 
+    const openSettings = useCallback((tab: SettingsTab = 'appearance') => {
+        setSettingsTab(tab)
+        setSettingsOpen(true)
+    }, [])
+
     return (
         <ThemeContext.Provider
             value={{
@@ -132,6 +145,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
                 setDensity: (d) => updatePref('density', d),
                 setStickerAccents: (v) => updatePref('stickerAccents', v),
                 resetPreferences,
+                settingsOpen,
+                settingsTab,
+                setSettingsOpen,
+                setSettingsTab,
+                openSettings,
             }}
         >
             {children}

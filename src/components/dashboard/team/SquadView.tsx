@@ -6,7 +6,6 @@ import { Users, Crown, MessageSquare, Sparkles, Search, Filter } from 'lucide-re
 import { cn } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { PageHero } from '@/components/layout/PageHero'
 import { useState } from 'react'
 
 export function SquadView() {
@@ -51,18 +50,6 @@ export function SquadView() {
 
     return (
         <div className="space-y-7 pb-12">
-            <PageHero
-                eyebrow="People"
-                title="Your Working Squad"
-                subtitle={`Collaborate with your teammates across ${associatedProjects.length} active projects.`}
-                action={
-                    <div className="flex items-center gap-2 bg-[var(--bg-surface)] border border-[var(--hairline)] text-[#0075de] px-3.5 py-1.5 rounded-full text-xs font-semibold">
-                        <Users size={14} />
-                        {squadMembers.length} Active Teammates
-                    </div>
-                }
-            />
-
             <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                 <div className="relative w-full md:w-80">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-faint)]" size={16} />

@@ -4,7 +4,6 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { WorkIntelligenceNav } from '../../nav'
 import { getEmployeeEvidenceView } from '@/lib/work-intelligence/queries'
 import { buildTimeline } from '@/lib/work-intelligence/timeline'
 import { isRoleAtLeast } from '@/lib/rbac/types'
@@ -55,7 +54,6 @@ export default async function EmployeeWorkIntelligencePage({
     if (!view.employee) {
         return (
             <div className="p-6 max-w-5xl mx-auto space-y-4">
-                <WorkIntelligenceNav />
                 <Card className="p-8 text-center text-slate-500">
                     Employee not found in this organization.
                 </Card>
@@ -83,7 +81,6 @@ export default async function EmployeeWorkIntelligencePage({
                         {view.employee.fullName} — Work Intelligence
                     </h1>
                 </div>
-                <WorkIntelligenceNav />
             </div>
 
             {/* Overview */}

@@ -5,7 +5,6 @@ import { format } from "date-fns"
 import { NewAnnouncementDialog } from "./new-announcement-dialog"
 import { DeleteAnnouncementButton } from "./DeleteButton"
 import { PageContainer } from "@/components/layout/PageContainer"
-import { PageHero } from "@/components/layout/PageHero"
 import { requireSession } from '@/lib/auth/session'
 import { hasPermission } from '@/lib/rbac/types'
 
@@ -18,13 +17,6 @@ export default async function AnnouncementsPage() {
 
     return (
         <PageContainer>
-            <PageHero
-                eyebrow="People"
-                title="Announcements"
-                subtitle="Broadcast important updates across your organization."
-                action={canManage ? <NewAnnouncementDialog /> : undefined}
-            />
-
             <div className="space-y-4">
                 {announcements.map((announcement) => (
                     <div

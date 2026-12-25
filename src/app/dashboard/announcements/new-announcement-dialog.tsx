@@ -12,8 +12,23 @@ import {
 } from '@/components/ui/dialog'
 import { createAnnouncement } from './actions'
 
-export function NewAnnouncementDialog() {
-    const [open, setOpen] = useState(false)
+interface NewAnnouncementDialogProps {
+    open?: boolean
+    onOpenChange?: (open: boolean) => void
+    hideTrigger?: boolean
+}
+
+export function NewAnnouncementDialog({
+    open: controlledOpen,
+    onOpenChange: controlledOnOpenChange,
+    hideTrigger = false,
+}: NewAnnouncementDialogProps = {}) {
+    const [internalOpen, setInternalOpen] = useState(false)
+    const open = controlledOpen !== undefined ? controlledOpen : internalOpen
+    const setOpen = (next: boolean) => {
+        if (controlledOnOpenChange) controlledOnOpenChange(next)
+        else setInternalOpen(next)
+    }
     const [isPending, startTransition] = useTransition()
 
     function handleSubmit(formData: FormData) {
@@ -27,12 +42,14 @@ export function NewAnnouncementDialog() {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button variant="pill">
-                    <Plus className="h-4 w-4" />
-                    New Announcement
-                </Button>
-            </DialogTrigger>
+            {!hideTrigger && (
+                <DialogTrigger asChild>
+                    <Button variant="pill">
+                        <Plus className="h-4 w-4" />
+                        New Announcement
+                    </Button>
+                </DialogTrigger>
+            )}
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">

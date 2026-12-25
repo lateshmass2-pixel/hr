@@ -21,9 +21,11 @@ import {
     Filter,
     Flag,
     FolderKanban,
+    GitBranch,
     Info,
     Layers,
     LayoutGrid,
+    Link2,
     List,
     Loader2,
     MoreHorizontal,
@@ -57,6 +59,14 @@ import Link from "next/link"
 import { AvatarStack } from "@/components/ui/avatar-stack"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ProjectInsights } from "@/components/projects/ProjectInsights"
+import { ProjectGitActivityOverlay } from "@/components/projects/ProjectGitActivityOverlay"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { toast } from "sonner"
 
 const COLUMN_ORDER: TaskStatus[] = ["To Do", "In Progress", "Review", "Done"]
@@ -179,6 +189,7 @@ export default function ProjectDetailsPage() {
     const [searchQuery, setSearchQuery] = useState("")
     const [priorityFilter, setPriorityFilter] = useState<"ALL" | "High" | "Medium" | "Low">("ALL")
     const [tasksAdded, setTasksAdded] = useState(false)
+    const [gitOverlayOpen, setGitOverlayOpen] = useState(false)
 
     // Real filtered tasks
     const filteredTasks = useMemo(() => {
@@ -537,6 +548,74 @@ export default function ProjectDetailsPage() {
                             <Code2 size={15} /> Code Workspace
                         </Button>
                     </Link>
+
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                aria-label="Project actions"
+                                className="h-9 w-9 rounded-[9px] border-[var(--hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface-hover)]"
+                            >
+                                <MoreHorizontal size={16} />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" sideOffset={6} className="w-52">
+                            <DropdownMenuItem
+                                onClick={() => setGitOverlayOpen(true)}
+                                className="cursor-pointer font-medium"
+                            >
+                                <GitBranch size={15} className="mr-2 text-[#0075de]" />
+                                <span>Git Activity</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onClick={() => router.push(`/dashboard/projects/${project.id}/workspace`)}
+                                className="cursor-pointer"
+                            >
+                                <Code2 size={15} className="mr-2 text-[var(--ink-muted)]" />
+                                <span>Open Code Workspace</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onClick={() => setActiveView("insights")}
+                                className="cursor-pointer"
+                            >
+                                <BarChart3 size={15} className="mr-2 text-[var(--ink-muted)]" />
+                                <span>Project Insights</span>
+                            </DropdownMenuItem>
+                            {canManageTasks && (
+                                <>
+                                    <DropdownMenuItem
+                                        onClick={() => setActiveView("reviews")}
+                                        className="cursor-pointer"
+                                    >
+                                        <ShieldCheck size={15} className="mr-2 text-[var(--ink-muted)]" />
+                                        <span>Review Queue</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        onClick={() => openCreateModalForStage("To Do")}
+                                        className="cursor-pointer"
+                                    >
+                                        <Plus size={15} className="mr-2 text-[var(--ink-muted)]" />
+                                        <span>New Task</span>
+                                    </DropdownMenuItem>
+                                </>
+                            )}
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                                onClick={() => {
+                                    if (typeof window !== "undefined" && navigator.clipboard) {
+                                        navigator.clipboard.writeText(window.location.href)
+                                        toast.success("Project link copied")
+                                    }
+                                }}
+                                className="cursor-pointer"
+                            >
+                                <Link2 size={15} className="mr-2 text-[var(--ink-muted)]" />
+                                <span>Copy project link</span>
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
             </div>
 
@@ -1317,6 +1396,14 @@ export default function ProjectDetailsPage() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            {/* Project Git Commit History Overlay */}
+            <ProjectGitActivityOverlay
+                projectId={project.id}
+                projectTitle={project.title}
+                open={gitOverlayOpen}
+                onOpenChange={setGitOverlayOpen}
+            />
         </div>
     )
 }

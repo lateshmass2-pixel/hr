@@ -4,8 +4,6 @@ import { redirect } from 'next/navigation'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { PageContainer } from '@/components/layout/PageContainer'
-import { PageHero } from '@/components/layout/PageHero'
-import { WorkIntelligenceNav } from '../nav'
 import { isRoleAtLeast } from '@/lib/rbac/types'
 
 // =============================================================================
@@ -89,17 +87,6 @@ export default async function GitActivityPage() {
 
     return (
         <PageContainer>
-            <PageHero
-                eyebrow="Work Intelligence"
-                title={isManager ? 'Git Activity' : 'My Git Activity'}
-                subtitle={
-                    isManager
-                        ? 'Recorded commits, pull requests, and repository provenance.'
-                        : 'Commits and pull requests from your linked GitHub accounts only.'
-                }
-                action={<WorkIntelligenceNav manager={isManager} />}
-            />
-
             <Card className="p-6">
                 <h2 className="text-base font-semibold text-[var(--ink)] mb-4">
                     {isManager ? 'Recent Commits' : 'My Recent Commits'}

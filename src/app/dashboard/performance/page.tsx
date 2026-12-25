@@ -2,7 +2,6 @@ import { getAllEmployees, getAllReviews } from '@/app/actions/performance'
 import { PerformanceReviewPanel } from './review-panel'
 import { Users } from 'lucide-react'
 import { PageContainer } from '@/components/layout/PageContainer'
-import { PageHero } from '@/components/layout/PageHero'
 import { Card } from '@/components/ui/card'
 import { requireSession } from '@/lib/auth/session'
 import { hasPermission } from '@/lib/rbac/types'
@@ -31,12 +30,6 @@ export default async function PerformancePage() {
 
     return (
         <PageContainer>
-            <PageHero
-                eyebrow="People"
-                title="Performance Reviews"
-                subtitle="Generate and review AI-powered performance evaluations from verified work logs."
-            />
-
             {employees.length === 0 ? (
                 <Card className="p-12 text-center flex flex-col items-center justify-center min-h-[360px]">
                     <div className="w-12 h-12 bg-[var(--bg-canvas-soft)] rounded-[12px] flex items-center justify-center mb-3 border border-[var(--hairline)] text-[var(--ink-faint)]">
