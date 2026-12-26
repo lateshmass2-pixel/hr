@@ -2,6 +2,7 @@
 
 import { supabaseAdmin } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
+import { getSession } from "@/lib/auth/session"
 import { revalidatePath } from "next/cache"
 import OpenAI from 'openai'
 import { Resend } from 'resend'
@@ -57,6 +58,9 @@ export async function createEmployeeAccount(formData: FormData) {
     const manualName = formData.get('name') as string
     const manualEmail = formData.get('email') as string
     const position = formData.get('position') as string
+    const department = (formData.get('department') as string | null)?.trim() || ''
+    const phone = (formData.get('phone') as string | null)?.trim() || ''
+    const dateOfJoining = (formData.get('date_of_joining') as string | null)?.trim() || ''
 
     let extractedName = manualName
     let extractedEmail = manualEmail
@@ -169,6 +173,31 @@ If you can't find them, use empty strings.`
         }
 
         console.log('✅ Profile created')
+
+        // Also register in org_employees for the caller's organization so department,
+        // phone, and date_of_joining are persisted across org views.
+        const callerSession = await getSession()
+        if (callerSession?.organizationId) {
+            const { error: orgEmpErr } = await supabaseAdmin
+                .from('org_employees')
+                .upsert(
+                    {
+                        organization_id: callerSession.organizationId,
+                        user_id: newUserId,
+                        full_name: extractedName,
+                        email: extractedEmail,
+                        position: position || null,
+                        department: department || 'General',
+                        phone: phone || null,
+                        date_of_joining: dateOfJoining || null,
+                        status: 'active',
+                    },
+                    { onConflict: 'organization_id,email' }
+                )
+            if (orgEmpErr) {
+                console.warn('org_employees upsert warning:', orgEmpErr.message)
+            }
+        }
 
         // Step D: Send welcome email with credentials
         //

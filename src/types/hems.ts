@@ -17,10 +17,15 @@ export type EmployeeStatus = "Active" | "Inactive" | "Onboarding"
 export interface User {
     id: string
     name: string
+    email?: string
     globalRole: GlobalRole
     avatar?: string
     jobTitle?: string
-    status?: 'Active' | 'Away' | 'Busy'
+    department?: string
+    phone?: string
+    dateOfJoining?: string
+    createdAt?: string
+    status?: 'Active' | 'Away' | 'Busy' | 'Inactive' | 'Onboarding'
 }
 
 export interface Employee {
@@ -29,6 +34,8 @@ export interface Employee {
     email: string
     position: string
     department: string
+    phone?: string
+    date_of_joining?: string
     status: EmployeeStatus
     created_at: string
     avatar_url?: string

@@ -206,6 +206,7 @@ export function HemsProvider({ children }: { children: ReactNode }) {
             
             const [
                 profilesRes,
+                orgEmployeesRes,
                 leavesRes,
                 projectsRes,
                 tasksRes
@@ -215,10 +216,30 @@ export function HemsProvider({ children }: { children: ReactNode }) {
                 // the mapping below, keeping this bootstrap query resilient to
                 // older Supabase projects that have not run every add-on SQL file.
                 supabase.from('profiles').select('id, full_name, email, role, created_at'),
+                supabase.from('org_employees').select('id, user_id, full_name, email, position, department, phone, avatar_url, date_of_joining, status, created_at'),
                 supabase.from('leave_requests').select('id, user_id, start_date, end_date, status, reason'),
                 getProjectsAction(), // Returns Project[]
                 supabase.from('tasks').select('*')
             ])
+
+            const orgEmployeesList = (!orgEmployeesRes.error && Array.isArray(orgEmployeesRes.data))
+                ? (orgEmployeesRes.data as any[])
+                : []
+
+            const findOrgEmployee = (userId: string, email?: string | null) =>
+                orgEmployeesList.find(
+                    (emp) =>
+                        emp.user_id === userId ||
+                        emp.id === userId ||
+                        (email && emp.email && emp.email.toLowerCase() === email.toLowerCase())
+                )
+
+            const normalizeEmpStatus = (raw?: string | null): EmployeeStatus => {
+                const s = (raw || '').toLowerCase()
+                if (s === 'inactive' || s === 'terminated') return 'Inactive'
+                if (s === 'onboarding') return 'Onboarding'
+                return 'Active'
+            }
 
             const newData: Partial<HemsDataState> = {}
 
@@ -251,29 +272,42 @@ export function HemsProvider({ children }: { children: ReactNode }) {
                     }
                 }
 
-                // Employees: Include ALL profiles for workforce management
+                // Employees: Include ALL profiles enriched with org_employees details
                 newData.employees = profiles
-                    .map((p: any) => ({
-                        id: p.id,
-                        user_id: p.id,
-                        full_name: p.full_name || 'Unknown',
-                        email: p.email || '',
-                        position: p.position || 'Employee',
-                        department: p.department || 'General',
-                        status: 'Active' as EmployeeStatus,
-                        created_at: p.created_at,
-                    }))
+                    .map((p: any) => {
+                        const oe = findOrgEmployee(p.id, p.email)
+                        return {
+                            id: p.id,
+                            user_id: p.id,
+                            full_name: oe?.full_name || p.full_name || 'Unknown',
+                            email: oe?.email || p.email || '',
+                            position: oe?.position || p.position || 'Employee',
+                            department: oe?.department || p.department || 'General',
+                            phone: oe?.phone || undefined,
+                            date_of_joining: oe?.date_of_joining || undefined,
+                            avatar_url: oe?.avatar_url || undefined,
+                            status: normalizeEmpStatus(oe?.status),
+                            created_at: oe?.created_at || p.created_at,
+                        }
+                    })
 
                 // Users: This is the GLOBAL list for project assignments (Managers, Leads, Team)
-                // Everyone can potentially be assigned or be a manager.
-                newData.users = profiles.map((p: any) => ({
-                    id: p.id,
-                    name: p.full_name || 'Unknown',
-                    globalRole: (p.role === 'HR_ADMIN' || p.role === 'hr' || p.role === 'owner') ? 'HR_ADMIN' : 'STANDARD_USER',
-                    avatar: undefined,
-                    jobTitle: p.position ?? undefined,
-                    status: 'Active' as const
-                }))
+                newData.users = profiles.map((p: any) => {
+                    const oe = findOrgEmployee(p.id, p.email)
+                    return {
+                        id: p.id,
+                        name: oe?.full_name || p.full_name || 'Unknown',
+                        email: oe?.email || p.email || undefined,
+                        globalRole: (p.role === 'HR_ADMIN' || p.role === 'hr' || p.role === 'owner') ? 'HR_ADMIN' : 'STANDARD_USER',
+                        avatar: oe?.avatar_url || undefined,
+                        jobTitle: oe?.position || p.position || undefined,
+                        department: oe?.department || p.department || undefined,
+                        phone: oe?.phone || undefined,
+                        dateOfJoining: oe?.date_of_joining || undefined,
+                        createdAt: oe?.created_at || p.created_at || undefined,
+                        status: normalizeEmpStatus(oe?.status),
+                    }
+                })
 
                 console.log(`HemsContext: Mapped ${newData.users?.length} users and ${newData.employees?.length} employees.`)
             } else {
@@ -303,26 +337,39 @@ export function HemsProvider({ children }: { children: ReactNode }) {
                             }
                         }
 
-                        newData.employees = serverProfiles.map(p => ({
-                            id: p.id,
-                            user_id: p.id,
-                            full_name: p.full_name || 'Unknown',
-                            email: p.email || '',
-                            position: p.position || 'Employee',
-                            department: 'General',
-                            status: 'Active' as EmployeeStatus,
-                            created_at: new Date().toISOString(),
-                            avatar_url: undefined
-                        }))
+                        newData.employees = serverProfiles.map(p => {
+                            const oe = findOrgEmployee(p.id, p.email)
+                            return {
+                                id: p.id,
+                                user_id: p.id,
+                                full_name: oe?.full_name || p.full_name || 'Unknown',
+                                email: oe?.email || p.email || '',
+                                position: oe?.position || p.position || 'Employee',
+                                department: oe?.department || 'General',
+                                phone: oe?.phone || undefined,
+                                date_of_joining: oe?.date_of_joining || undefined,
+                                status: normalizeEmpStatus(oe?.status),
+                                created_at: oe?.created_at || new Date().toISOString(),
+                                avatar_url: oe?.avatar_url || undefined,
+                            }
+                        })
 
-                        newData.users = serverProfiles.map(p => ({
-                            id: p.id,
-                            name: p.full_name || 'Unknown',
-                            globalRole: (p.role === 'HR_ADMIN' || p.role === 'hr' || p.role === 'owner') ? 'HR_ADMIN' : 'STANDARD_USER',
-                            avatar: undefined,
-                            jobTitle: p.position ?? undefined,
-                            status: 'Active' as const
-                        }))
+                        newData.users = serverProfiles.map(p => {
+                            const oe = findOrgEmployee(p.id, p.email)
+                            return {
+                                id: p.id,
+                                name: oe?.full_name || p.full_name || 'Unknown',
+                                email: oe?.email || p.email || undefined,
+                                globalRole: (p.role === 'HR_ADMIN' || p.role === 'hr' || p.role === 'owner') ? 'HR_ADMIN' : 'STANDARD_USER',
+                                avatar: oe?.avatar_url || undefined,
+                                jobTitle: oe?.position || p.position || undefined,
+                                department: oe?.department || undefined,
+                                phone: oe?.phone || undefined,
+                                dateOfJoining: oe?.date_of_joining || undefined,
+                                createdAt: oe?.created_at || undefined,
+                                status: normalizeEmpStatus(oe?.status),
+                            }
+                        })
                         
                         console.log(`[HemsContext] Fallback mapped ${newData.users.length} users`)
                     }

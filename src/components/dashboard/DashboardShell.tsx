@@ -46,6 +46,7 @@ import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { useTheme, type ThemeMode } from '@/context/ThemeContext'
 import { useOrganization } from '@/context/OrganizationContext'
+import { useHems } from '@/context/HemsContext'
 import { PLAN_CONFIGS } from '@/lib/billing/plans'
 import { createClient } from '@/lib/supabase/client'
 import { isRoleAtLeast, hasPermission, type OrgRole, ROLE_LABELS } from '@/lib/rbac/types'
@@ -149,6 +150,7 @@ export function DashboardShell({
     const [addAnnouncementOpen, setAddAnnouncementOpen] = useState(false)
     const [requestLeaveOpen, setRequestLeaveOpen] = useState(false)
 
+    const { projects, employees } = useHems()
     const roleLabel = ROLE_LABELS[userRole] ?? 'Member'
     const isDarkSidebar = sidebarTheme === 'dark' || resolvedTheme === 'dark'
 
@@ -210,16 +212,63 @@ export function DashboardShell({
         return pathname === href || pathname.startsWith(href + '/')
     }
 
-    // Build Notion-style breadcrumb from pathname
+    // Build Notion-style clickable breadcrumbs from pathname with real entity names
     const breadcrumbs = useMemo(() => {
         const segments = pathname.split('/').filter(Boolean)
-        if (segments.length <= 1) return ['Dashboard']
-        return segments.slice(1).map((seg) =>
-            seg
-                .replace(/-/g, ' ')
-                .replace(/\b\w/g, (l) => l.toUpperCase())
-        )
-    }, [pathname])
+        if (segments.length <= 1) {
+            return [{ label: 'Dashboard', href: '/dashboard' }]
+        }
+
+        const SEGMENT_LABELS: Record<string, string> = {
+            scout: 'Talent Scout',
+            hired: 'Onboarded',
+            team: 'Teams',
+            'work-intelligence': 'Work Intelligence',
+            'ai-automation': 'AI & Automation',
+            'git-activity': 'Git Activity',
+            workspace: 'Code Workspace',
+        }
+
+        const items: { label: string; href: string }[] = []
+        const tail = segments.slice(1)
+
+        tail.forEach((seg, idx) => {
+            const prev = idx > 0 ? tail[idx - 1] : null
+            const rawHref = '/' + segments.slice(0, idx + 2).join('/')
+
+            // Skip non-routable 'employee' intermediate segment under work-intelligence or dashboard/employee
+            if (seg === 'employee') return
+
+            if (prev === 'projects') {
+                const proj = projects.find((p) => p.id === seg)
+                items.push({
+                    label: proj?.title || `Project ${seg.slice(0, 8)}`,
+                    href: `/dashboard/projects/${seg}`,
+                })
+                return
+            }
+
+            if (prev === 'employee' && tail[0] === 'work-intelligence') {
+                const emp = employees.find((e) => e.id === seg)
+                items.push({
+                    label: emp?.full_name || `Employee ${seg.slice(0, 8)}`,
+                    href: rawHref,
+                })
+                return
+            }
+
+            const resolvedHref =
+                rawHref === '/dashboard/employee/projects' ? '/dashboard/projects' : rawHref
+
+            const label =
+                SEGMENT_LABELS[seg] ??
+                seg.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
+
+            items.push({ label, href: resolvedHref })
+        })
+
+        return items.length > 0 ? items : [{ label: 'Dashboard', href: '/dashboard' }]
+    }, [pathname, projects, employees])
 
     const getSidebarAddAction = (href: string): { label: string; onClick: () => void } | null => {
         if (href === '/dashboard/projects' && hasPermission(userRole, 'projects:create')) {
@@ -608,25 +657,30 @@ export function DashboardShell({
                         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] min-w-0">
                             <Link
                                 href="/dashboard"
-                                className="text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors hidden sm:inline"
+                                className="text-[var(--ink-muted)] hover:text-[var(--ink)] hover:underline underline-offset-4 transition-colors hidden sm:inline shrink-0"
                             >
                                 HEMS
                             </Link>
-                            {breadcrumbs.map((crumb, idx) => (
-                                <React.Fragment key={idx}>
-                                    <span className="text-[var(--ink-faint)] hidden sm:inline">/</span>
-                                    <span
-                                        className={cn(
-                                            'truncate',
-                                            idx === breadcrumbs.length - 1
-                                                ? 'font-medium text-[var(--ink)]'
-                                                : 'text-[var(--ink-muted)]'
-                                        )}
-                                    >
-                                        {crumb}
-                                    </span>
-                                </React.Fragment>
-                            ))}
+                            {breadcrumbs.map((crumb, idx) => {
+                                const isLast = idx === breadcrumbs.length - 1
+                                return (
+                                    <React.Fragment key={crumb.href}>
+                                        <span className="text-[var(--ink-faint)] hidden sm:inline shrink-0">/</span>
+                                        <Link
+                                            href={crumb.href}
+                                            aria-current={isLast ? 'page' : undefined}
+                                            className={cn(
+                                                'truncate transition-colors hover:underline underline-offset-4',
+                                                isLast
+                                                    ? 'font-medium text-[var(--ink)] hover:text-[#0075de]'
+                                                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                                            )}
+                                        >
+                                            {crumb.label}
+                                        </Link>
+                                    </React.Fragment>
+                                )
+                            })}
                         </nav>
                     </div>
 

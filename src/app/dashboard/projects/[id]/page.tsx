@@ -2,18 +2,18 @@
 
 import { useMemo, useState } from "react"
 import { useHems, Task, TaskStatus } from "@/context/HemsContext"
+import { useTheme } from "@/context/ThemeContext"
 import { useParams, useRouter } from "next/navigation"
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd"
 import {
     AlertCircle,
     ArrowLeft,
-    ArrowUpRight,
     BarChart3,
     Calendar,
     Check,
     CheckCircle2,
+    CircleDollarSign,
     CircleDot,
-    ClipboardList,
     Clock,
     Code2,
     ExternalLink,
@@ -22,7 +22,6 @@ import {
     Flag,
     FolderKanban,
     GitBranch,
-    Info,
     Layers,
     LayoutGrid,
     Link2,
@@ -33,6 +32,8 @@ import {
     Plus,
     Search,
     ShieldCheck,
+    Tag,
+    Users,
     XCircle,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -60,6 +61,7 @@ import { AvatarStack } from "@/components/ui/avatar-stack"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ProjectInsights } from "@/components/projects/ProjectInsights"
 import { ProjectGitActivityOverlay } from "@/components/projects/ProjectGitActivityOverlay"
+import { ProjectTeamModal } from "@/components/projects/ProjectTeamModal"
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -141,6 +143,13 @@ function formatDueShort(raw?: string): string | null {
     return format(parsed, "MMM d")
 }
 
+function formatSafeLongDate(raw?: string): string | null {
+    if (!raw) return null
+    const parsed = new Date(raw)
+    if (!isValid(parsed)) return null
+    return format(parsed, "d MMMM, yyyy")
+}
+
 export default function ProjectDetailsPage() {
     const { id } = useParams()
     const router = useRouter()
@@ -157,6 +166,7 @@ export default function ProjectDetailsPage() {
         users,
         getProjectRole,
     } = useHems()
+    const { sidebarCollapsed } = useTheme()
 
     const project = projects.find((p) => p.id === id)
     const projectTasks = useMemo(
@@ -190,6 +200,7 @@ export default function ProjectDetailsPage() {
     const [priorityFilter, setPriorityFilter] = useState<"ALL" | "High" | "Medium" | "Low">("ALL")
     const [tasksAdded, setTasksAdded] = useState(false)
     const [gitOverlayOpen, setGitOverlayOpen] = useState(false)
+    const [teamModalOpen, setTeamModalOpen] = useState(false)
 
     // Real filtered tasks
     const filteredTasks = useMemo(() => {
@@ -333,10 +344,10 @@ export default function ProjectDetailsPage() {
         setTasksAdded(true)
     }
 
-    const dueLabel = formatDueShort(project.deadline)
+    const dueLabel = formatSafeLongDate(project.deadline)
 
-    // Segmented tick bar helper (36 segments like the reference design)
-    const totalTicks = 36
+    // Compact segmented bars for Notion property rows
+    const totalTicks = 24
     const filledMomentumTicks = Math.round((kpi.completionPct / 100) * totalTicks)
 
     const coverageTickColors: string[] = (() => {
@@ -491,341 +502,333 @@ export default function ProjectDetailsPage() {
     }
 
     return (
-        <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-5 space-y-5">
-            {/* Project Workspace Header */}
-            <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0 space-y-1">
-                    <div className="flex items-center gap-2 text-[12px] text-[var(--ink-muted)]">
-                        <Link href="/dashboard/projects" className="inline-flex items-center gap-1 hover:text-[var(--ink)] transition-colors">
-                            <ArrowLeft size={13} /> Projects
-                        </Link>
-                        {project.clientName && (
-                            <>
-                                <span>/</span>
-                                <span className="truncate">{project.clientName}</span>
-                            </>
-                        )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                        <h1 className="text-[24px] font-bold tracking-[-0.02em] text-[var(--ink)] leading-tight">
-                            {project.title}
-                        </h1>
-                        <span
-                            className={cn(
-                                "inline-flex items-center rounded-[6px] px-2.5 py-0.5 text-[11.5px] font-medium",
-                                project.status === "ACTIVE" && "bg-[#ccf5cc] text-[#238636] dark:bg-[#1aae39]/20 dark:text-[#4ade80]",
-                                project.status === "COMPLETED" && "bg-[#dbeafe] text-[#1d4ed8] dark:bg-[#0075de]/20 dark:text-[#62aeff]",
-                                project.status === "ON_HOLD" && "bg-[#fef3c7] text-[#b45309] dark:bg-[#dd5b00]/20 dark:text-[#fb923c]"
+        <div className="w-full px-4 md:px-6 py-6 space-y-6">
+            {/* Minimalistic Notion Page Header & Property Section (centered & sidebar-compensated) */}
+            <div
+                className={cn(
+                    "w-full transition-[padding] duration-200 ease-out",
+                    sidebarCollapsed && "md:pl-[180px]"
+                )}
+            >
+                <div className="mx-auto max-w-3xl border-b border-[var(--hairline)] pb-5 space-y-4">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="min-w-0 space-y-1.5 flex-1">
+                            <h1 className="text-[30px] sm:text-[36px] font-bold tracking-[-0.025em] text-[var(--ink)] leading-[1.15]">
+                                {project.title}
+                            </h1>
+                            {project.description && (
+                                <p className="text-[14px] text-[var(--ink-muted)] leading-relaxed">
+                                    {project.description}
+                                </p>
                             )}
-                        >
-                            {project.status === "ACTIVE" ? "Active" : project.status === "COMPLETED" ? "Completed" : "On Hold"}
-                        </span>
-                    </div>
-                    <p className="text-[13px] text-[var(--ink-muted)] max-w-2xl">
-                        {project.description || "Manage project work from planning to delivery"}
-                    </p>
-                </div>
-
-                {/* Right Roster + Code Workspace */}
-                <div className="flex flex-wrap items-center gap-3">
-                    {rosterAvatars.length > 0 && (
-                        <AvatarStack
-                            avatars={rosterAvatars.map((m: any) => ({
-                                id: m.id,
-                                name: m.name || m.full_name || "Member",
-                                avatar: m.avatar || m.avatar_url,
-                            }))}
-                            maxVisible={5}
-                            size="md"
-                        />
-                    )}
-                    <Link href={`/dashboard/projects/${project.id}/workspace`}>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="h-9 rounded-[9px] border-[var(--hairline)] bg-[var(--bg-surface)] text-[var(--ink)] hover:bg-[var(--bg-surface-hover)] gap-1.5"
-                        >
-                            <Code2 size={15} /> Code Workspace
-                        </Button>
-                    </Link>
-
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="icon"
-                                aria-label="Project actions"
-                                className="h-9 w-9 rounded-[9px] border-[var(--hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface-hover)]"
-                            >
-                                <MoreHorizontal size={16} />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" sideOffset={6} className="w-52">
-                            <DropdownMenuItem
-                                onClick={() => setGitOverlayOpen(true)}
-                                className="cursor-pointer font-medium"
-                            >
-                                <GitBranch size={15} className="mr-2 text-[#0075de]" />
-                                <span>Git Activity</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                                onClick={() => router.push(`/dashboard/projects/${project.id}/workspace`)}
-                                className="cursor-pointer"
-                            >
-                                <Code2 size={15} className="mr-2 text-[var(--ink-muted)]" />
-                                <span>Open Code Workspace</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                                onClick={() => setActiveView("insights")}
-                                className="cursor-pointer"
-                            >
-                                <BarChart3 size={15} className="mr-2 text-[var(--ink-muted)]" />
-                                <span>Project Insights</span>
-                            </DropdownMenuItem>
-                            {canManageTasks && (
-                                <>
-                                    <DropdownMenuItem
-                                        onClick={() => setActiveView("reviews")}
-                                        className="cursor-pointer"
-                                    >
-                                        <ShieldCheck size={15} className="mr-2 text-[var(--ink-muted)]" />
-                                        <span>Review Queue</span>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                        onClick={() => openCreateModalForStage("To Do")}
-                                        className="cursor-pointer"
-                                    >
-                                        <Plus size={15} className="mr-2 text-[var(--ink-muted)]" />
-                                        <span>New Task</span>
-                                    </DropdownMenuItem>
-                                </>
-                            )}
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                                onClick={() => {
-                                    if (typeof window !== "undefined" && navigator.clipboard) {
-                                        navigator.clipboard.writeText(window.location.href)
-                                        toast.success("Project link copied")
-                                    }
-                                }}
-                                className="cursor-pointer"
-                            >
-                                <Link2 size={15} className="mr-2 text-[var(--ink-muted)]" />
-                                <span>Copy project link</span>
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                </div>
-            </div>
-
-            {/* 3-Card Metric Summary Strip */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                {/* Card 1: Project Momentum */}
-                <div className="rounded-[16px] border border-[var(--hairline)] bg-[var(--bg-surface)] p-4 flex flex-col justify-between shadow-notion-1">
-                    <div>
-                        <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--ink)]">
-                                <FolderKanban size={15} className="text-[var(--ink-muted)]" />
-                                <span>Project Momentum</span>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setActiveView("insights")}
-                                className="p-1 rounded-md text-[var(--ink-muted)] hover:bg-[var(--bg-surface-hover)]"
-                                aria-label="View project insights"
-                            >
-                                <MoreHorizontal size={15} />
-                            </button>
                         </div>
 
-                        <div className="flex items-baseline gap-2 mb-3">
-                            <span className="text-[28px] font-bold tracking-tight text-[var(--ink)] tabular-nums leading-none">
-                                {kpi.completionPct}%
-                            </span>
-                            <span className="text-[13px] text-[var(--ink-muted)]">completed</span>
-                        </div>
-
-                        {/* Segmented Vertical Tick Bar */}
-                        <div className="flex items-center gap-[3px] mb-2.5" aria-hidden="true">
-                            {Array.from({ length: totalTicks }).map((_, idx) => (
-                                <span
-                                    key={idx}
-                                    className={cn(
-                                        "h-4 flex-1 rounded-[2px] transition-colors",
-                                        idx < filledMomentumTicks
-                                            ? "bg-[#f59e0b]"
-                                            : "bg-black/[0.08] dark:bg-white/[0.1]"
-                                    )}
-                                />
-                            ))}
-                        </div>
-
-                        <div className="flex items-center justify-between text-[12px] mb-3">
-                            <span className="text-[var(--ink-secondary)] tabular-nums">
-                                {kpi.counts["Done"]} of {kpi.total} tasks finished
-                            </span>
-                            <span className="text-[#16a34a] font-medium tabular-nums">
-                                {kpi.counts["In Progress"]} active
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="pt-2.5 border-t border-[var(--hairline)] text-[11.5px] text-[var(--ink-muted)]">
-                        {dueLabel
-                            ? `Target due date: ${dueLabel}`
-                            : project.tools
-                                ? `Stack: ${project.tools}`
-                                : "Real-time completion across board stages"}
-                    </div>
-                </div>
-
-                {/* Card 2: Workstreams Coverage */}
-                <div className="rounded-[16px] border border-[var(--hairline)] bg-[var(--bg-surface)] p-4 flex flex-col justify-between shadow-notion-1">
-                    <div>
-                        <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--ink)]">
-                                <Layers size={15} className="text-[var(--ink-muted)]" />
-                                <span>Workstreams Coverage</span>
-                            </div>
-                            <Link
-                                href={`/dashboard/projects/${project.id}/workspace`}
-                                className="p-1 rounded-md text-[var(--ink-muted)] hover:bg-[var(--bg-surface-hover)]"
-                                aria-label="Open code workspace"
-                            >
-                                <MoreHorizontal size={15} />
+                        <div className="flex items-center gap-2 shrink-0">
+                            <Link href={`/dashboard/projects/${project.id}/workspace`}>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-8 rounded-[8px] border-[var(--hairline)] bg-[var(--bg-surface)] text-[var(--ink)] hover:bg-[var(--bg-surface-hover)] gap-1.5 text-[12.5px]"
+                                >
+                                    <Code2 size={14} /> Code Workspace
+                                </Button>
                             </Link>
-                        </div>
 
-                        <div className="flex items-baseline gap-2 mb-3">
-                            <span className="text-[28px] font-bold tracking-tight text-[var(--ink)] tabular-nums leading-none">
-                                {kpi.activeStageCount}
-                            </span>
-                            <span className="text-[13px] text-[var(--ink-muted)]">
-                                Active {kpi.activeStageCount === 1 ? "stage" : "stages"}
-                            </span>
-                        </div>
-
-                        {/* 4-Column Breakdown Labels */}
-                        <div className="grid grid-cols-4 gap-2 mb-2 text-[11px]">
-                            {kpi.stageDistribution.map((s) => (
-                                <div key={s.status} className="border-l border-[var(--hairline)] pl-2 first:border-l-0 first:pl-0">
-                                    <div className="text-[var(--ink-muted)] truncate">{s.status}</div>
-                                    <div className="font-semibold text-[var(--ink)] tabular-nums">{s.pct}%</div>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Multicolor Segmented Bar */}
-                        <div className="flex items-center gap-[3px] mb-3" aria-hidden="true">
-                            {coverageTickColors.map((bg, idx) => (
-                                <span
-                                    key={idx}
-                                    className={cn(
-                                        "h-2.5 flex-1 rounded-[2px]",
-                                        bg || "bg-black/[0.08] dark:bg-white/[0.1]"
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="icon"
+                                        aria-label="Project actions"
+                                        className="h-8 w-8 rounded-[8px] border-[var(--hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-surface-hover)]"
+                                    >
+                                        <MoreHorizontal size={15} />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" sideOffset={6} className="w-52">
+                                    <DropdownMenuItem
+                                        onClick={() => setGitOverlayOpen(true)}
+                                        className="cursor-pointer font-medium"
+                                    >
+                                        <GitBranch size={15} className="mr-2 text-[#0075de]" />
+                                        <span>Git Activity</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        onClick={() => router.push(`/dashboard/projects/${project.id}/workspace`)}
+                                        className="cursor-pointer"
+                                    >
+                                        <Code2 size={15} className="mr-2 text-[var(--ink-muted)]" />
+                                        <span>Open Code Workspace</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        onClick={() => setActiveView("insights")}
+                                        className="cursor-pointer"
+                                    >
+                                        <BarChart3 size={15} className="mr-2 text-[var(--ink-muted)]" />
+                                        <span>Project Insights</span>
+                                    </DropdownMenuItem>
+                                    {canManageTasks && (
+                                        <>
+                                            <DropdownMenuItem
+                                                onClick={() => setActiveView("reviews")}
+                                                className="cursor-pointer"
+                                            >
+                                                <ShieldCheck size={15} className="mr-2 text-[var(--ink-muted)]" />
+                                                <span>Review Queue</span>
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                                onClick={() => openCreateModalForStage("To Do")}
+                                                className="cursor-pointer"
+                                            >
+                                                <Plus size={15} className="mr-2 text-[var(--ink-muted)]" />
+                                                <span>New Task</span>
+                                            </DropdownMenuItem>
+                                        </>
                                     )}
-                                />
-                            ))}
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                        onClick={() => {
+                                            if (typeof window !== "undefined" && navigator.clipboard) {
+                                                navigator.clipboard.writeText(window.location.href)
+                                                toast.success("Project link copied")
+                                            }
+                                        }}
+                                        className="cursor-pointer"
+                                    >
+                                        <Link2 size={15} className="mr-2 text-[var(--ink-muted)]" />
+                                        <span>Copy project link</span>
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                         </div>
                     </div>
 
-                    <div className="pt-2.5 border-t border-[var(--hairline)] text-[11.5px] text-[var(--ink-muted)]">
-                        {kpi.total > 0 && kpi.busiestStage
-                            ? `${kpi.busiestStage.status} holds ${kpi.busiestStage.pct}% of current workload`
-                            : "Create tasks to see stage distribution"}
-                    </div>
-                </div>
-
-                {/* Card 3: Need Attention */}
-                <div className="rounded-[16px] border border-[var(--hairline)] bg-[var(--bg-surface)] p-4 flex flex-col justify-between shadow-notion-1">
-                    <div>
-                        <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--ink)]">
-                                <AlertCircle size={15} className="text-[var(--ink-muted)]" />
-                                <span>Need Attention</span>
+                    {/* Notion Property List */}
+                    <div className="space-y-0.5 pt-1 text-[13.5px]">
+                        {/* Client / Team */}
+                        <button
+                            type="button"
+                            onClick={() => setTeamModalOpen(true)}
+                            className="w-full text-left grid grid-cols-[155px_1fr] sm:grid-cols-[175px_1fr] items-center min-h-[34px] py-1 px-2 -mx-2 rounded-[6px] hover:bg-[var(--bg-surface-hover)] transition-colors gap-3 cursor-pointer"
+                        >
+                            <div className="flex items-center gap-2 text-[var(--ink-muted)] min-w-0">
+                                <Users size={15} className="shrink-0 opacity-75" />
+                                <span className="truncate">Team &amp; Client</span>
                             </div>
-                            <button
-                                type="button"
-                                onClick={() => setActiveView(canManageTasks ? "reviews" : "board")}
-                                className="p-1 rounded-md text-[var(--ink-muted)] hover:bg-[var(--bg-surface-hover)]"
-                                aria-label="Review attention items"
-                            >
-                                <MoreHorizontal size={15} />
-                            </button>
-                        </div>
+                            <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                                {project.clientName && (
+                                    <span className="text-[13px] font-medium text-[var(--ink)]">
+                                        {project.clientName}
+                                    </span>
+                                )}
+                                {rosterAvatars.length > 0 ? (
+                                    <AvatarStack
+                                        avatars={rosterAvatars.map((m: any) => ({
+                                            id: m.id,
+                                            name: m.name || m.full_name || "Member",
+                                            avatar: m.avatar || m.avatar_url,
+                                        }))}
+                                        maxVisible={5}
+                                        size="sm"
+                                    />
+                                ) : !project.clientName ? (
+                                    <span className="text-[var(--ink-faint)]">Empty</span>
+                                ) : null}
+                            </div>
+                        </button>
 
-                        <div className="flex items-baseline gap-2 mb-3">
-                            <span className="text-[28px] font-bold tracking-tight text-[var(--ink)] tabular-nums leading-none">
-                                {kpi.attentionSum}
-                            </span>
-                            <span className="text-[13px] text-[var(--ink-muted)]">
-                                {kpi.attentionSum === 1 ? "Item needs action" : "Items need action"}
-                            </span>
-                        </div>
-
-                        {/* Horizontal Stacked Segment Bar */}
-                        <div className="h-2.5 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden flex gap-0.5 mb-3">
-                            {kpi.attentionSum > 0 && (
-                                <>
-                                    {kpi.pendingReviewCount > 0 && (
-                                        <div
-                                            className="h-full bg-[#f59e0b]"
-                                            style={{ width: `${(kpi.pendingReviewCount / kpi.attentionSum) * 100}%` }}
-                                        />
+                        {/* Status */}
+                        <div className="grid grid-cols-[155px_1fr] sm:grid-cols-[175px_1fr] items-center min-h-[34px] py-1 px-2 -mx-2 rounded-[6px] hover:bg-[var(--bg-surface-hover)] transition-colors gap-3">
+                            <div className="flex items-center gap-2 text-[var(--ink-muted)] min-w-0">
+                                <CircleDot size={15} className="shrink-0 opacity-75" />
+                                <span className="truncate">Status</span>
+                            </div>
+                            <div>
+                                <span
+                                    className={cn(
+                                        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium",
+                                        project.status === "ACTIVE" && "bg-[#1aae39]/15 text-[#15803d] dark:text-[#4ade80]",
+                                        project.status === "COMPLETED" && "bg-[#0075de]/15 text-[#0075de] dark:text-[#62aeff]",
+                                        project.status === "ON_HOLD" && "bg-[#f59e0b]/15 text-[#b45309] dark:text-[#fbbf24]"
                                     )}
-                                    {kpi.highPriorityOpenCount > 0 && (
-                                        <div
-                                            className="h-full bg-[#fb923c]"
-                                            style={{ width: `${(kpi.highPriorityOpenCount / kpi.attentionSum) * 100}%` }}
-                                        />
-                                    )}
-                                    {kpi.unassignedOpenCount > 0 && (
-                                        <div
-                                            className="h-full bg-[#cbd5e1] dark:bg-white/30"
-                                            style={{ width: `${(kpi.unassignedOpenCount / kpi.attentionSum) * 100}%` }}
-                                        />
-                                    )}
-                                </>
-                            )}
+                                >
+                                    <span
+                                        className={cn(
+                                            "h-1.5 w-1.5 rounded-full",
+                                            project.status === "ACTIVE" && "bg-[#1aae39]",
+                                            project.status === "COMPLETED" && "bg-[#0075de]",
+                                            project.status === "ON_HOLD" && "bg-[#f59e0b]"
+                                        )}
+                                    />
+                                    {project.status === "ACTIVE" ? "Active" : project.status === "COMPLETED" ? "Completed" : "On Hold"}
+                                </span>
+                            </div>
                         </div>
 
-                        {/* Legend */}
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[var(--ink-secondary)] mb-3">
-                            <span className="inline-flex items-center gap-1.5">
-                                <span className="h-2 w-2 rounded-[2px] bg-[#f59e0b]" />
-                                Pending Review ({kpi.pendingReviewCount})
-                            </span>
-                            <span className="inline-flex items-center gap-1.5">
-                                <span className="h-2 w-2 rounded-[2px] bg-[#fb923c]" />
-                                High Priority ({kpi.highPriorityOpenCount})
-                            </span>
-                            <span className="inline-flex items-center gap-1.5">
-                                <span className="h-2 w-2 rounded-[2px] bg-[#cbd5e1] dark:bg-white/30" />
-                                Unassigned ({kpi.unassignedOpenCount})
-                            </span>
+                        {/* Due */}
+                        <div className="grid grid-cols-[155px_1fr] sm:grid-cols-[175px_1fr] items-center min-h-[34px] py-1 px-2 -mx-2 rounded-[6px] hover:bg-[var(--bg-surface-hover)] transition-colors gap-3">
+                            <div className="flex items-center gap-2 text-[var(--ink-muted)] min-w-0">
+                                <Clock size={15} className="shrink-0 opacity-75" />
+                                <span className="truncate">Due</span>
+                            </div>
+                            <div>
+                                {dueLabel ? (
+                                    <span className="text-[var(--ink)]">{dueLabel}</span>
+                                ) : (
+                                    <span className="text-[var(--ink-faint)]">Empty</span>
+                                )}
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="pt-2.5 border-t border-[var(--hairline)] flex items-center justify-between text-[11.5px]">
-                        <span className="inline-flex items-center gap-1.5 text-[var(--ink-muted)] truncate">
-                            <Info size={12} className="shrink-0" />
-                            {kpi.pendingReviewCount > 0
-                                ? `${kpi.pendingReviewCount} proof submission(s) awaiting review`
-                                : "No pending review blockers"}
-                        </span>
-                        {canManageTasks && (
-                            <button
-                                type="button"
-                                onClick={() => setActiveView("reviews")}
-                                className="inline-flex items-center gap-1 font-medium text-[var(--ink)] hover:text-[#0075de] shrink-0 ml-2"
-                            >
-                                View Queue <ArrowUpRight size={12} />
-                            </button>
+                        {/* Project Momentum */}
+                        <div className="grid grid-cols-[155px_1fr] sm:grid-cols-[175px_1fr] items-center min-h-[34px] py-1 px-2 -mx-2 rounded-[6px] hover:bg-[var(--bg-surface-hover)] transition-colors gap-3">
+                            <div className="flex items-center gap-2 text-[var(--ink-muted)] min-w-0">
+                                <FolderKanban size={15} className="shrink-0 opacity-75" />
+                                <span className="truncate">Project Momentum</span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-3 min-w-0">
+                                <div className="flex items-center gap-[2px] w-28 shrink-0" aria-hidden="true">
+                                    {Array.from({ length: totalTicks }).map((_, idx) => (
+                                        <span
+                                            key={idx}
+                                            className={cn(
+                                                "h-2.5 flex-1 rounded-[1.5px]",
+                                                idx < filledMomentumTicks
+                                                    ? "bg-[#f59e0b]"
+                                                    : "bg-black/[0.08] dark:bg-white/[0.12]"
+                                            )}
+                                        />
+                                    ))}
+                                </div>
+                                <span className="text-[13px] font-medium text-[var(--ink)] tabular-nums">
+                                    {kpi.completionPct}% completed
+                                </span>
+                                <span className="text-[12px] text-[var(--ink-muted)] tabular-nums">
+                                    ({kpi.counts["Done"]}/{kpi.total} finished · {kpi.counts["In Progress"]} active)
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Workstreams Coverage */}
+                        <div className="grid grid-cols-[155px_1fr] sm:grid-cols-[175px_1fr] items-center min-h-[34px] py-1 px-2 -mx-2 rounded-[6px] hover:bg-[var(--bg-surface-hover)] transition-colors gap-3">
+                            <div className="flex items-center gap-2 text-[var(--ink-muted)] min-w-0">
+                                <Layers size={15} className="shrink-0 opacity-75" />
+                                <span className="truncate">Workstreams Coverage</span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+                                {kpi.total === 0 ? (
+                                    <span className="text-[var(--ink-faint)]">Empty (0 active stages)</span>
+                                ) : (
+                                    <>
+                                        <div className="flex items-center gap-[2px] w-28 shrink-0" aria-hidden="true">
+                                            {coverageTickColors.map((bg, idx) => (
+                                                <span
+                                                    key={idx}
+                                                    className={cn(
+                                                        "h-2.5 flex-1 rounded-[1.5px]",
+                                                        bg || "bg-black/[0.08] dark:bg-white/[0.12]"
+                                                    )}
+                                                />
+                                            ))}
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-2.5 text-[12px] text-[var(--ink-secondary)] tabular-nums">
+                                            {kpi.stageDistribution.map((s) => (
+                                                <span key={s.status} className="inline-flex items-center gap-1">
+                                                    <span className={cn("h-1.5 w-1.5 rounded-full", STAGE_META[s.status].dotBg)} />
+                                                    <span>{s.status}</span>
+                                                    <span className="text-[var(--ink-muted)]">{s.pct}%</span>
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Need Attention */}
+                        <div className="grid grid-cols-[155px_1fr] sm:grid-cols-[175px_1fr] items-center min-h-[34px] py-1 px-2 -mx-2 rounded-[6px] hover:bg-[var(--bg-surface-hover)] transition-colors gap-3">
+                            <div className="flex items-center gap-2 text-[var(--ink-muted)] min-w-0">
+                                <AlertCircle size={15} className="shrink-0 opacity-75" />
+                                <span className="truncate">Need Attention</span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 min-w-0">
+                                {kpi.attentionSum === 0 ? (
+                                    <span className="text-[var(--ink-muted)] text-[13px]">All clear (0 items)</span>
+                                ) : (
+                                    <>
+                                        {kpi.pendingReviewCount > 0 && (
+                                            <button
+                                                type="button"
+                                                onClick={() => canManageTasks && setActiveView("reviews")}
+                                                className="inline-flex items-center gap-1.5 rounded-full bg-[#f59e0b]/15 text-[#b45309] dark:text-[#fbbf24] px-2.5 py-0.5 text-[12px] font-medium hover:bg-[#f59e0b]/25 transition-colors"
+                                            >
+                                                <span className="h-1.5 w-1.5 rounded-full bg-[#f59e0b]" />
+                                                {kpi.pendingReviewCount} Pending Review
+                                            </button>
+                                        )}
+                                        {kpi.highPriorityOpenCount > 0 && (
+                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef4444]/12 text-[#dc2626] dark:text-[#f87171] px-2.5 py-0.5 text-[12px] font-medium">
+                                                <span className="h-1.5 w-1.5 rounded-full bg-[#ef4444]" />
+                                                {kpi.highPriorityOpenCount} High Priority
+                                            </span>
+                                        )}
+                                        {kpi.unassignedOpenCount > 0 && (
+                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-canvas-soft)] border border-[var(--hairline)] text-[var(--ink-muted)] px-2.5 py-0.5 text-[12px]">
+                                                {kpi.unassignedOpenCount} Unassigned
+                                            </span>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Tools (if set) */}
+                        {project.tools && (
+                            <div className="grid grid-cols-[155px_1fr] sm:grid-cols-[175px_1fr] items-center min-h-[34px] py-1 px-2 -mx-2 rounded-[6px] hover:bg-[var(--bg-surface-hover)] transition-colors gap-3">
+                                <div className="flex items-center gap-2 text-[var(--ink-muted)] min-w-0">
+                                    <Code2 size={15} className="shrink-0 opacity-75" />
+                                    <span className="truncate">Tools</span>
+                                </div>
+                                <span className="text-[var(--ink)]">{project.tools}</span>
+                            </div>
+                        )}
+
+                        {/* Budget (if set) */}
+                        {project.budget && (
+                            <div className="grid grid-cols-[155px_1fr] sm:grid-cols-[175px_1fr] items-center min-h-[34px] py-1 px-2 -mx-2 rounded-[6px] hover:bg-[var(--bg-surface-hover)] transition-colors gap-3">
+                                <div className="flex items-center gap-2 text-[var(--ink-muted)] min-w-0">
+                                    <CircleDollarSign size={15} className="shrink-0 opacity-75" />
+                                    <span className="truncate">Budget</span>
+                                </div>
+                                <span className="text-[var(--ink)] tabular-nums">{project.budget}</span>
+                            </div>
+                        )}
+
+                        {/* Tags (if set) */}
+                        {project.tags && project.tags.length > 0 && (
+                            <div className="grid grid-cols-[155px_1fr] sm:grid-cols-[175px_1fr] items-center min-h-[34px] py-1 px-2 -mx-2 rounded-[6px] hover:bg-[var(--bg-surface-hover)] transition-colors gap-3">
+                                <div className="flex items-center gap-2 text-[var(--ink-muted)] min-w-0">
+                                    <Tag size={15} className="shrink-0 opacity-75" />
+                                    <span className="truncate">Tags</span>
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                    {project.tags.map((t) => (
+                                        <span
+                                            key={t}
+                                            className="rounded-full border border-[var(--hairline)] bg-[var(--bg-canvas-soft)] px-2.5 py-0.5 text-[11.5px] text-[var(--ink-secondary)]"
+                                        >
+                                            {t}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
                         )}
                     </div>
                 </div>
             </div>
+
+            <div className="max-w-[1400px] mx-auto space-y-5">
 
             {/* Toolbar Row: View Switcher | Search + Filter + New Task */}
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1200,6 +1203,7 @@ export default function ProjectDetailsPage() {
             )}
 
             {activeView === "insights" && <ProjectInsights projectId={project.id} />}
+            </div>
 
             {/* Member Proof Submission Modal */}
             <Dialog open={proofModalOpen} onOpenChange={(open) => !open && setProofModalOpen(false)}>
@@ -1403,6 +1407,16 @@ export default function ProjectDetailsPage() {
                 projectTitle={project.title}
                 open={gitOverlayOpen}
                 onOpenChange={setGitOverlayOpen}
+            />
+
+            {/* Team & Client Roster Modal */}
+            <ProjectTeamModal
+                open={teamModalOpen}
+                onOpenChange={setTeamModalOpen}
+                project={project}
+                projectTasks={projectTasks}
+                users={users}
+                employees={employees}
             />
         </div>
     )

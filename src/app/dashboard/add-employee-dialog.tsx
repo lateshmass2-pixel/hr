@@ -12,8 +12,9 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { UserPlus, Upload, Loader2, CheckCircle2, Mail, User, Briefcase } from "lucide-react"
+import { UserPlus, Upload, Loader2, CheckCircle2, Mail, User, Briefcase, Building2, Phone, Calendar } from "lucide-react"
 import { createEmployeeAccount } from "@/app/actions/onboarding"
+import { useHems } from "@/context/HemsContext"
 
 interface AddEmployeeDialogProps {
     open?: boolean
@@ -35,10 +36,14 @@ export function AddEmployeeDialog({
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [result, setResult] = useState<{ success: boolean; message: string } | null>(null)
 
+    const { refreshData } = useHems()
     const [file, setFile] = useState<File | null>(null)
     const [name, setName] = useState('')
     const [email, setEmail] = useState('')
     const [position, setPosition] = useState('')
+    const [department, setDepartment] = useState('')
+    const [phone, setPhone] = useState('')
+    const [dateOfJoining, setDateOfJoining] = useState('')
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files?.[0]) {
@@ -62,18 +67,24 @@ export function AddEmployeeDialog({
         if (name) formData.append('name', name)
         if (email) formData.append('email', email)
         if (position) formData.append('position', position)
+        if (department) formData.append('department', department)
+        if (phone) formData.append('phone', phone)
+        if (dateOfJoining) formData.append('date_of_joining', dateOfJoining)
 
         const response = await createEmployeeAccount(formData)
         setResult(response)
         setIsSubmitting(false)
 
         if (response.success) {
-            // Reset form on success
+            await refreshData()
             setTimeout(() => {
                 setFile(null)
                 setName('')
                 setEmail('')
                 setPosition('')
+                setDepartment('')
+                setPhone('')
+                setDateOfJoining('')
             }, 2000)
         }
     }
@@ -84,6 +95,9 @@ export function AddEmployeeDialog({
         setName('')
         setEmail('')
         setPosition('')
+        setDepartment('')
+        setPhone('')
+        setDateOfJoining('')
     }
 
     return (
@@ -170,22 +184,61 @@ export function AddEmployeeDialog({
                             </div>
                         </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="email" className="flex items-center gap-1">
-                                <Mail className="h-3 w-3" /> Email *
-                            </Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                placeholder="employee@company.com"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                required={!file}
-                            />
-                            <p className="text-xs text-muted-foreground">
-                                Credentials will be sent to this email.
-                            </p>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="department" className="flex items-center gap-1">
+                                    <Building2 className="h-3 w-3" /> Department
+                                </Label>
+                                <Input
+                                    id="department"
+                                    placeholder="Engineering"
+                                    value={department}
+                                    onChange={(e) => setDepartment(e.target.value)}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="date_of_joining" className="flex items-center gap-1">
+                                    <Calendar className="h-3 w-3" /> Joining Date
+                                </Label>
+                                <Input
+                                    id="date_of_joining"
+                                    type="date"
+                                    value={dateOfJoining}
+                                    onChange={(e) => setDateOfJoining(e.target.value)}
+                                />
+                            </div>
                         </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="email" className="flex items-center gap-1">
+                                    <Mail className="h-3 w-3" /> Email *
+                                </Label>
+                                <Input
+                                    id="email"
+                                    type="email"
+                                    placeholder="employee@company.com"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    required={!file}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="phone" className="flex items-center gap-1">
+                                    <Phone className="h-3 w-3" /> Phone
+                                </Label>
+                                <Input
+                                    id="phone"
+                                    type="tel"
+                                    placeholder="(405) 555-0128"
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value)}
+                                />
+                            </div>
+                        </div>
+                        <p className="text-xs text-muted-foreground -mt-2">
+                            Credentials will be sent to the work email.
+                        </p>
 
                         {/* Error Message */}
                         {result && !result.success && (

@@ -4,15 +4,15 @@ import { useState, useMemo } from "react"
 import {
     Search, Plus, MoreHorizontal,
     Users, UserCheck, UserPlus,
-    FolderKanban, Crown, Mail, Briefcase,
+    FolderKanban, Crown, Mail,
     MessageSquare, LayoutGrid, ArrowRight
 } from "lucide-react"
 import { useHems } from "@/context/HemsContext"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
-import { PageHero } from "@/components/layout/PageHero"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { TeamMemberCard } from "./TeamMemberCard"
 import { motion, AnimatePresence } from "framer-motion"
 
 export function DirectoryView() {
@@ -23,15 +23,21 @@ export function DirectoryView() {
     const { squads, talentPool, assignedCount } = useMemo(() => {
         const activeProjects = projects.filter(p => p.status === 'ACTIVE')
 
-        const normalize = (p: any) => ({
-            id: p.id,
-            full_name: p.full_name || p.name || 'Unknown',
-            position: p.position || p.jobTitle || 'Resource',
-            department: p.department || 'Operations',
-            email: p.email || '',
-            avatar: p.avatar || p.avatar_url,
-            status: p.status || 'Active'
-        })
+        const normalize = (p: any) => {
+            const empMatch = employees.find((e) => e.id === p.id || e.user_id === p.id)
+            return {
+                id: p.id,
+                full_name: empMatch?.full_name || p.full_name || p.name || 'Unknown',
+                position: empMatch?.position || p.position || p.jobTitle || 'Employee',
+                department: empMatch?.department || p.department || 'General',
+                email: empMatch?.email || p.email || '',
+                phone: empMatch?.phone || p.phone || undefined,
+                date_of_joining: empMatch?.date_of_joining || p.dateOfJoining || p.date_of_joining || undefined,
+                created_at: empMatch?.created_at || p.createdAt || p.created_at || undefined,
+                avatar: empMatch?.avatar_url || p.avatar || p.avatar_url || undefined,
+                status: empMatch?.status || p.status || 'Active',
+            }
+        }
 
         const allAssignedIds = new Set<string>()
         activeProjects.forEach(p => {
@@ -232,47 +238,35 @@ export function DirectoryView() {
                         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
                     >
                         {filteredAvailable.map((e) => (
-                            <Card key={e.id} className="p-5 flex flex-col justify-between" elevated>
-                                <div>
-                                    <div className="flex items-center gap-3.5 mb-4">
-                                        <div className="w-11 h-11 rounded-[8px] bg-[#0075de]/10 border border-[var(--hairline)] flex items-center justify-center text-[#0075de] font-bold text-base">
-                                            {e.full_name[0]}
-                                        </div>
-                                        <div className="min-w-0">
-                                            <h4 className="font-semibold text-sm text-[var(--ink)] truncate">{e.full_name}</h4>
-                                            <p className="text-[11px] text-[var(--ink-muted)] font-medium uppercase tracking-wider mt-0.5">{e.department}</p>
-                                        </div>
-                                    </div>
-
-                                    <div className="space-y-2 mb-5">
-                                        <div className="flex items-center gap-2.5 text-xs text-[var(--ink-secondary)] bg-[var(--bg-canvas-soft)] px-2.5 py-2 rounded-[6px] border border-[var(--hairline)]">
-                                            <Briefcase size={13} className="text-[#0075de] shrink-0" />
-                                            <span className="truncate">{e.position}</span>
-                                        </div>
-                                        <div className="flex items-center gap-2.5 text-xs text-[var(--ink-secondary)] bg-[var(--bg-canvas-soft)] px-2.5 py-2 rounded-[6px] border border-[var(--hairline)]">
-                                            <Mail size={13} className="text-[#0075de] shrink-0" />
-                                            <span className="truncate">{e.email}</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                    <Button
-                                        variant="pill"
-                                        size="sm"
-                                        className="flex-1 text-xs"
-                                        onClick={() => {
+                            <TeamMemberCard
+                                key={e.id}
+                                name={e.full_name}
+                                position={e.position}
+                                department={e.department}
+                                joiningDate={e.date_of_joining || e.created_at}
+                                email={e.email || undefined}
+                                phone={e.phone}
+                                avatarUrl={e.avatar}
+                                status={e.status}
+                                actions={[
+                                    {
+                                        label: 'Deploy to Project',
+                                        icon: <Plus size={14} />,
+                                        onClick: () => {
                                             window.scrollTo({ top: 0, behavior: 'smooth' })
                                             toast.info(`Ready to deploy ${e.full_name} to a project.`)
-                                        }}
-                                    >
-                                        <Plus size={14} /> Deploy
-                                    </Button>
-                                    <Button variant="utility" size="icon" className="h-8 w-8">
-                                        <MessageSquare size={14} />
-                                    </Button>
-                                </div>
-                            </Card>
+                                        },
+                                    },
+                                    {
+                                        label: 'Send Message',
+                                        icon: <MessageSquare size={14} />,
+                                        onClick: () => {
+                                            if (e.email) window.location.href = `mailto:${e.email}`
+                                            else toast.info(`No email set for ${e.full_name}`)
+                                        },
+                                    },
+                                ]}
+                            />
                         ))}
 
                         {filteredAvailable.length === 0 && (
